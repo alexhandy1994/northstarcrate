@@ -14,7 +14,7 @@
   --font-display: "Sora", "Avenir Next", "Trebuchet MS", sans-serif;
   --font-body: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
   --radius: 28px;
-  --header-offset: 4.75rem;
+  --header-offset: 5.25rem;
   color-scheme: light;
 }
 
@@ -161,11 +161,10 @@ p { margin: 0 0 0.9rem; }
   min-width: 0;
 }
 .logo img {
-  height: 2.55rem;
+  height: 4.35rem;
   width: auto;
-  max-width: min(11.5rem, 46vw);
+  max-width: 42vw;
   object-fit: contain;
-  object-position: left center;
 }
 .nav-toggle {
   width: 3rem;
@@ -752,7 +751,8 @@ main { flex: 1 0 auto; }
   .bento-lead { grid-column: 1 / -1; }
 }
 @media (min-width: 960px) {
-  .logo img { height: 3.15rem; max-width: 15.5rem; }
+  :root { --header-offset: 6.5rem; }
+  .logo img { height: 5.6rem; max-width: 8.5rem; }
   .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 2rem; }
   .hero { padding-top: 1.5rem; }
   .scene { transform: translate(-50%, -50%) scale(1); }
