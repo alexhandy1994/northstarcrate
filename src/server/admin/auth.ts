@@ -100,7 +100,11 @@ export async function accessAllows(request: Request, env: NorthstarEnv): Promise
   const team = teamHost(env.CF_ACCESS_TEAM_DOMAIN || '');
   const aud = nonempty(env.CF_ACCESS_AUD);
   if (!token || !team || !aud) return false;
-  return verifyAccessJwt(token, team, aud);
+  try {
+    return await verifyAccessJwt(token, team, aud);
+  } catch {
+    return false;
+  }
 }
 
 async function verifyAccessJwt(token: string, team: string, aud: string): Promise<boolean> {
@@ -126,7 +130,9 @@ async function verifyAccessJwt(token: string, team: string, aud: string): Promis
   return crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlDecode(sigPart), data);
 }
 
-const jwkCache = new Map<string, { exp: number; keys: JsonWebKey[] }>();
+type AccessJwk = JsonWebKey & { kid?: string };
+
+const jwkCache = new Map<string, { exp: number; keys: AccessJwk[] }>();
 
 async function jwkFor(team: string, kid: string): Promise<CryptoKey | null> {
   const now = Date.now();
@@ -134,7 +140,7 @@ async function jwkFor(team: string, kid: string): Promise<CryptoKey | null> {
   if (!cached || cached.exp < now) {
     const response = await fetch(`https://${team}/cdn-cgi/access/certs`, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) return null;
-    const body = (await response.json()) as { keys?: JsonWebKey[] };
+    const body = (await response.json()) as { keys?: AccessJwk[] };
     cached = { exp: now + 60 * 60 * 1000, keys: body.keys || [] };
     jwkCache.set(team, cached);
   }
@@ -175,7 +181,7 @@ function b64url(bytes: Uint8Array): string {
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 
-function b64urlDecode(value: string): Uint8Array {
+function b64urlDecode(value: string): Uint8Array<ArrayBuffer> {
   const padded = value.replaceAll('-', '+').replaceAll('_', '/') + '==='.slice((value.length + 3) % 4);
   const binary = atob(padded);
   const bytes = new Uint8Array(binary.length);

@@ -1,3 +1,4 @@
+import { normalizeAddress } from '../shipping';
 import type { D1Database, NorthstarEnv } from '../types';
 import {
   currentCycle,
@@ -266,7 +267,8 @@ export async function ingestStripePayment(env: NorthstarEnv, object: Record<stri
   const email = typeof object.receipt_email === 'string' ? object.receipt_email : '';
   const metadata = object.metadata && typeof object.metadata === 'object' ? (object.metadata as Record<string, unknown>) : {};
   const productId = typeof metadata.product_id === 'string' ? metadata.product_id : '';
-  const kind = productId === 'gift' || productId === 'gift-3' || productId === 'gift-6' ? productId : 'monthly';
+  if (productId !== 'gift' && productId !== 'gift-3' && productId !== 'gift-6') return;
+  const kind = productId;
   const shipping = object.shipping && typeof object.shipping === 'object' ? (object.shipping as Record<string, unknown>) : {};
   const address = shipping.address && typeof shipping.address === 'object' ? (shipping.address as Record<string, unknown>) : {};
   const name = typeof shipping.name === 'string' ? shipping.name : email;
@@ -299,14 +301,90 @@ export async function ingestStripePayment(env: NorthstarEnv, object: Record<stri
   });
 }
 
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+}
+
+function str(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function monthNumber(value: unknown): number | null {
+  const match = /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(str(value));
+  return match ? Number(match[1]) * 12 + Number(match[2]) - 1 : null;
+}
+
+function stripeDate(value: unknown): Date | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 4_102_444_800) return null;
+  return new Date(value * 1000);
+}
+
+function invoiceCycle(object: Record<string, unknown>, metadata: Record<string, unknown>): string | null {
+  const first = monthNumber(metadata.ship_start);
+  if (object.billing_reason === 'subscription_create') return first !== null ? str(metadata.ship_start) : null;
+  const lines = record(object.lines).data;
+  if (!Array.isArray(lines)) return null;
+  const service = lines.map(record).find((line) => {
+    const details = record(record(line.parent).subscription_item_details);
+    return record(line.parent).type === 'subscription_item_details' && details.proration === false;
+  });
+  const date = stripeDate(record(service?.period).start);
+  if (!date) return null;
+  const serviceMonth = currentCycle(date);
+  const billingStart = monthNumber(metadata.billing_start_month);
+  const serviceNumber = date.getUTCFullYear() * 12 + date.getUTCMonth();
+  if (billingStart === null || first === null) return serviceMonth;
+  const offset = serviceNumber - billingStart;
+  if (offset < 1) return null;
+  const cycle = first + offset;
+  return `${Math.floor(cycle / 12)}-${String(cycle % 12 + 1).padStart(2, '0')}`;
+}
+
+export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<string, unknown>): Promise<boolean> {
+  if (!env.DB || object.status !== 'paid' || object.currency !== 'usd' ||
+      typeof object.amount_paid !== 'number' || object.amount_paid <= 0 ||
+      (object.billing_reason !== 'subscription_create' && object.billing_reason !== 'subscription_cycle')) return false;
+  const details = record(record(object.parent).subscription_details);
+  const metadata = record(details.metadata);
+  if (metadata.product_id !== 'monthly' || !/^sub_[A-Za-z0-9_]+$/.test(str(details.subscription))) return false;
+  const id = str(object.id);
+  const customerId = str(object.customer);
+  if (!/^in_[A-Za-z0-9_]+$/.test(id) || !/^cus_[A-Za-z0-9_]+$/.test(customerId)) return false;
+  const cycle = invoiceCycle(object, metadata);
+  const shipping = record(object.customer_shipping);
+  const raw = record(shipping.address);
+  const address = normalizeAddress({
+    line1: str(raw.line1), line2: str(raw.line2), city: str(raw.city),
+    state: str(raw.state), postalCode: str(raw.postal_code), country: str(raw.country),
+  });
+  const recipient = str(shipping.name);
+  const buyer = str(object.customer_name) || recipient;
+  const email = str(object.customer_email);
+  const phone = str(shipping.phone) || str(object.customer_phone);
+  const created = (stripeDate(object.created) || new Date()).toISOString();
+  const notes = !cycle ? 'Review the shipping cycle before packing.' :
+    !address || !raw.country || !recipient ? 'Confirm the delivery address and recipient before packing.' : '';
+  const store = getStore(env);
+  await store.upsertCustomer({ id: customerId, email, name: buyer, phone, createdAt: created });
+  await store.upsertOrder({
+    id, customerId, email, kind: 'monthly', status: notes ? 'issue' : 'new', amountCents: object.amount_paid,
+    buyerName: buyer, recipientName: recipient, line1: address?.line1 ?? '', line2: address?.line2 ?? '',
+    city: address?.city ?? '', state: address?.state ?? '', postalCode: address?.postalCode ?? '',
+    phone, cycle: cycle ?? '', carrier: '', trackingNumber: '', notes, createdAt: created, shippedAt: '',
+  });
+  return !notes;
+}
+
 export async function ingestStripeSubscription(env: NorthstarEnv, object: Record<string, unknown>): Promise<void> {
-  if (!env.DB) return;
+  if (!env.DB || record(object.metadata).product_id !== 'monthly') return;
   const id = typeof object.id === 'string' ? object.id : '';
   const customerId = typeof object.customer === 'string' ? object.customer : '';
   if (!id || !customerId) return;
   const raw = typeof object.status === 'string' ? object.status : '';
   const status = raw === 'active' || raw === 'trialing' ? 'active' : raw === 'canceled' || raw === 'incomplete_expired' ? 'canceled' : 'past_due';
-  const end = typeof object.current_period_end === 'number' ? new Date(object.current_period_end * 1000).toISOString() : '';
+  const items = record(object.items).data;
+  const item = Array.isArray(items) ? record(items[0]) : {};
+  const end = stripeDate(item.current_period_end ?? object.current_period_end)?.toISOString() || '';
   const created = typeof object.created === 'number' ? new Date(object.created * 1000).toISOString() : new Date().toISOString();
   await getStore(env).upsertSubscription({ id, customerId, status, priceCents: 5500, currentPeriodEnd: end, createdAt: created });
 }
@@ -389,8 +467,8 @@ function createD1Store(db: D1Database): AdminStore {
     async packing(cycle) {
       const rows = await db.prepare(
         `SELECT orders.* FROM orders
-         JOIN subscriptions ON subscriptions.customer_id = orders.customer_id
-         WHERE orders.kind = 'monthly' AND orders.cycle = ? AND subscriptions.status = 'active'
+         WHERE orders.kind = 'monthly' AND orders.cycle = ?
+           AND EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.customer_id = orders.customer_id AND subscriptions.status = 'active')
            AND orders.status IN ('new', 'packed')
          ORDER BY orders.state, orders.recipient_name`,
       ).bind(cycle).all<DbOrder>();
@@ -437,9 +515,9 @@ function createD1Store(db: D1Database): AdminStore {
     async upsertOrder(order) {
       await db.prepare(
         `INSERT INTO orders (id, customer_id, email, kind, status, amount_cents, buyer_name, recipient_name, line1, line2, city, state, postal_code, phone, cycle, carrier, tracking_number, notes, created_at, shipped_at)
-         VALUES (?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', ?, '')
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, '')
          ON CONFLICT(id) DO NOTHING`,
-      ).bind(order.id, order.customerId, order.email, order.kind, order.amountCents, order.buyerName, order.recipientName, order.line1, order.line2, order.city, order.state, order.postalCode, order.phone, order.cycle, order.createdAt).run();
+      ).bind(order.id, order.customerId, order.email, order.kind, order.status, order.amountCents, order.buyerName, order.recipientName, order.line1, order.line2, order.city, order.state, order.postalCode, order.phone, order.cycle, order.notes, order.createdAt).run();
     },
     async upsertCustomer(customer) {
       await db.prepare(

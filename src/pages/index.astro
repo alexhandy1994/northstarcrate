@@ -39,7 +39,7 @@ const tiles = [
           Preorder a crate of snacks and non-alcoholic drinks from Minnesota makers. {formatPrice(monthly.amountCents)} a month, shipping included in the lower 48. First crates ship {site.shipStart}.
         </p>
         <div class="hero-actions">
-          <CheckoutForm product={monthly} instance="hero" />
+          <CheckoutForm product={monthly} />
           <a class="btn btn-ghost" href="#gifts">Give a crate</a>
         </div>
         <p class="fine">Charged today. The first crate ships in {site.shipStart}, then once a month.</p>
@@ -65,7 +65,7 @@ const tiles = [
         }
       </div>
     </div>
-    <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false">Pause scrolling names</button>
+    <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false">Pause scrolling logos</button>
   </section>
 
   <section class="section reveal" id="how">
@@ -151,7 +151,7 @@ const tiles = [
       </div>
       <div class="panel">
         <div class="gift-actions">
-          {gifts.map((product) => <CheckoutForm product={product} instance="giftband" variant="gold" />)}
+          {gifts.map((product) => <CheckoutForm product={product} variant="gold" />)}
         </div>
       </div>
     </div>

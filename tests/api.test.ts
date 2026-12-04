@@ -1,10 +1,13 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { products, formatPrice, getProduct } from '../src/config/products';
 import { handleApi } from '../src/server/api';
 import { shippingError } from '../src/server/shipping';
 import { giftIntentFields, subscriptionFields, verifyStripeSignature } from '../src/server/stripe';
-import type { KvLike, NorthstarEnv } from '../src/server/types';
+import { getStore } from '../src/server/admin/store';
+import type { D1Database, D1Prepared, KvLike, NorthstarEnv } from '../src/server/types';
 
 const ORIGIN = 'http://127.0.0.1:4317';
 
@@ -146,7 +149,7 @@ describe('checkout', () => {
   });
 
   it('creates a gift PaymentIntent and returns its client secret', async () => {
-    const fetchMock = vi.fn(async (url: string) => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
       expect(String(url)).toContain('/v1/payment_intents');
       return new Response(JSON.stringify({ id: 'pi_123', client_secret: 'pi_123_secret_abc' }), {
         status: 200,
@@ -162,7 +165,25 @@ describe('checkout', () => {
     const response = await handleApi(post('/api/checkout/prepare', { productId: 'gift', ...deliverable }), env);
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ configured: true, clientSecret: 'pi_123_secret_abc', billing: 'payment' });
-    expect(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body)).not.toContain('payment_method_types');
+    expect(String(fetchMock.mock.calls[0]?.[1]?.body)).not.toContain('payment_method_types');
+  });
+});
+
+describe('customer billing handoff', () => {
+  it('requires proof of payment ownership and returns no customer information', async () => {
+    const intent = { client_secret: 'pi_invoice_secret_sample', status: 'succeeded', receipt_email: 'fan@example.com', metadata: { product_id: 'gift' } };
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(intent)));
+    const env = { STRIPE_SECRET_KEY: 'sandbox_example' };
+    const id = { paymentIntentId: 'pi_invoice' };
+    expect((await handleApi(post('/api/payment-status', id), env)).status).toBe(403);
+    const response = await handleApi(post('/api/payment-status', { ...id, clientSecret: intent.client_secret }), env);
+    expect(await response.json()).toEqual({ ok: true, paymentStatus: 'succeeded', productName: 'Gift Crate' });
+  });
+
+  it('does not enable live checkout with only Stripe keys and prices', async () => {
+    const env = { STRIPE_SECRET_KEY: 'example', STRIPE_PUBLISHABLE_KEY: 'pk_live_example', STRIPE_PRICE_GIFT: 'price_example' };
+    const response = await handleApi(new Request(ORIGIN + '/api/config'), env);
+    expect(await response.json()).toEqual({ configured: false, publishableKey: null });
   });
 });
 
@@ -292,6 +313,59 @@ describe('webhooks', () => {
     );
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({ code: 'no_storage' });
+  });
+
+  it('writes the first monthly box and its paid renewal to D1 once and flags missing shipping addresses', async () => {
+    const sql = new DatabaseSync(':memory:');
+    try {
+      sql.exec(readFileSync('migrations/0001_admin.sql', 'utf8'));
+      const db: D1Database = {
+        prepare(query) {
+          const statement = sql.prepare(query);
+          const bound = (values: SQLInputValue[]): D1Prepared => ({
+            bind: (...input) => bound(input as SQLInputValue[]),
+            async first<T>() { return (statement.get(...values) ?? null) as T | null; },
+            async all<T>() { return { results: statement.all(...values) as T[] }; },
+            async run() { return statement.run(...values); },
+          });
+          return bound([]);
+        },
+      };
+      const { kv } = memoryKv();
+      const env: NorthstarEnv = { DB: db, NORTHSTAR_KV: kv, STRIPE_WEBHOOK_SECRET: secret };
+      const send = async (eventId: string, type: string, object: object) => {
+        const body = JSON.stringify({ id: eventId, type, data: { object } });
+        return handleApi(new Request(ORIGIN + '/api/webhook', {
+          method: 'POST', body, headers: { 'stripe-signature': await sign(body, secret) },
+        }), env);
+      };
+      const metadata = { product_id: 'monthly', ship_start: '2027-01', billing_start_month: '2026-12' };
+      const base = {
+        customer: 'cus_fixture', amount_paid: 5500, currency: 'usd', status: 'paid',
+        customer_email: 'fan@example.com', customer_name: 'Ada', customer_phone: '6125550134',
+        customer_shipping: { name: 'Ada', address: { line1: '123 Main', city: 'Minneapolis', state: 'MN', postal_code: '55401', country: 'US' } },
+        parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_fixture', metadata } },
+        created: Date.parse('2027-01-10') / 1000,
+        lines: { data: [{ parent: { type: 'subscription_item_details', subscription_item_details: { proration: false } }, period: { start: Date.parse('2027-01-10') / 1000 } }] },
+      };
+      const first = { ...base, id: 'in_first', billing_reason: 'subscription_create' };
+      const renewal = { ...base, id: 'in_renewal', billing_reason: 'subscription_cycle' };
+      expect((await send('evt_first', 'invoice.paid', first)).status).toBe(200);
+      expect((await send('evt_renewal', 'invoice.paid', renewal)).status).toBe(200);
+      expect((await send('evt_renewal_replay', 'invoice.paid', renewal)).status).toBe(200);
+      await send('evt_monthly_intent', 'payment_intent.succeeded', { id: 'pi_monthly', metadata, receipt_email: 'fan@example.com' });
+      await send('evt_failed_invoice', 'invoice.payment_failed', { ...renewal, id: 'in_failed' });
+      await send('evt_missing_shipping', 'invoice.paid', { ...renewal, id: 'in_missing', customer_shipping: null });
+      await send('evt_gift', 'payment_intent.succeeded', { id: 'pi_gift', metadata: { product_id: 'gift', ship_start: '2027-01' }, amount: 7900, receipt_email: 'gift@example.com', shipping: base.customer_shipping });
+      await send('evt_subscription', 'customer.subscription.updated', { id: 'sub_fixture', customer: 'cus_fixture', status: 'active', metadata });
+      expect(sql.prepare('SELECT id, cycle, status, amount_cents FROM orders ORDER BY id').all()).toEqual([
+        { id: 'in_first', cycle: '2027-01', status: 'new', amount_cents: 5500 },
+        { id: 'in_missing', cycle: '2027-02', status: 'issue', amount_cents: 5500 },
+        { id: 'in_renewal', cycle: '2027-02', status: 'new', amount_cents: 5500 },
+        { id: 'pi_gift', cycle: '2027-01', status: 'new', amount_cents: 7900 },
+      ]);
+      expect(await getStore(env).packing('2027-02')).toHaveLength(1);
+    } finally { sql.close(); }
   });
 
   it('rejects an old signature', async () => {

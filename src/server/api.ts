@@ -1,3 +1,4 @@
+import { handleBilling } from './billing';
 import { site } from '../config/site';
 import { getProduct } from '../config/products';
 import {
@@ -17,14 +18,13 @@ import {
   checkoutConfigured,
   createGiftPayment,
   createMonthlySubscription,
-  createPortalSession,
+  timingSafeEqual,
   productFromSession,
   publishableKey,
-  retrieveCheckoutSession,
   retrievePaymentIntent,
   verifyStripeSignature,
 } from './stripe';
-import { ingestSignup, ingestStripePayment, ingestStripeSubscription } from './admin/store';
+import { ingestSignup, ingestStripeInvoice, ingestStripePayment, ingestStripeSubscription } from './admin/store';
 import { nonempty, type KvLike, type NorthstarEnv } from './types';
 
 export const NOT_CONFIGURED_MESSAGE =
@@ -60,7 +60,10 @@ function idempotencyKey(request: Request): string {
 export async function handleConfig(request: Request, env: NorthstarEnv): Promise<Response> {
   if (request.method !== 'GET') return methodNotAllowed('GET');
   const key = publishableKey(env);
-  const configured = Boolean(nonempty(env.STRIPE_SECRET_KEY) && key);
+  const configured = !!key && ['monthly', 'gift', 'gift-3', 'gift-6'].some((id) => {
+    const product = getProduct(id);
+    return product && checkoutConfigured(env, product);
+  });
   return json({ configured, publishableKey: configured ? key : null });
 }
 
@@ -216,104 +219,27 @@ function reply(
   return json({ ok: true, stored, code, message });
 }
 
-export async function handleSession(request: Request, env: NorthstarEnv): Promise<Response> {
-  if (request.method !== 'GET') return methodNotAllowed('GET');
-  const blocked = guardBrowser(request);
-  if (blocked) return blocked;
-  if (!nonempty(env.STRIPE_SECRET_KEY)) {
-    return json({ configured: false, code: 'not_configured', message: NOT_CONFIGURED_MESSAGE });
-  }
-  const sessionId = new URL(request.url).searchParams.get('session_id') || '';
-  const retrieved = await retrieveCheckoutSession(env, sessionId);
-  if (!retrieved.ok) return json({ configured: true, ok: false, code: 'stripe_error', message: retrieved.error }, retrieved.status);
-  const session = retrieved.session;
-  const product = productFromSession(session);
-  const customer = typeof session.customer === 'string' ? session.customer : null;
-  return json({
-    configured: true,
-    ok: true,
-    paymentStatus: typeof session.payment_status === 'string' ? session.payment_status : 'unknown',
-    mode: typeof session.mode === 'string' ? session.mode : 'unknown',
-    email: emailFrom(session),
-    productId: product?.id ?? null,
-    productName: product?.name ?? null,
-    amountTotal: typeof session.amount_total === 'number' ? session.amount_total : null,
-    currency: typeof session.currency === 'string' ? session.currency : null,
-    canManageBilling: session.mode === 'subscription' && Boolean(customer),
-  });
-}
-
 export async function handlePaymentStatus(request: Request, env: NorthstarEnv): Promise<Response> {
-  if (request.method !== 'GET') return methodNotAllowed('GET');
-  const blocked = guardBrowser(request);
-  if (blocked) return blocked;
-  if (!nonempty(env.STRIPE_SECRET_KEY)) {
-    return json({ configured: false, code: 'not_configured', message: NOT_CONFIGURED_MESSAGE });
-  }
-  const paymentIntentId = new URL(request.url).searchParams.get('payment_intent') || '';
-  const retrieved = await retrievePaymentIntent(env, paymentIntentId);
-  if (!retrieved.ok) return json({ configured: true, ok: false, code: 'stripe_error', message: retrieved.error }, retrieved.status);
-  const intent = retrieved.intent;
-  const product = productFromSession(intent);
-  const metadata = intent.metadata;
-  const billing =
-    metadata && typeof metadata === 'object' && 'billing' in metadata && typeof metadata.billing === 'string'
-      ? metadata.billing
-      : product?.billing ?? 'payment';
-  const customer = typeof intent.customer === 'string' ? intent.customer : null;
-  return json({
-    configured: true,
-    ok: true,
-    paymentStatus: typeof intent.status === 'string' ? intent.status : 'unknown',
-    billing,
-    email: typeof intent.receipt_email === 'string' ? intent.receipt_email : null,
-    productId: product?.id ?? null,
-    productName: product?.name ?? null,
-    amountTotal: typeof intent.amount === 'number' ? intent.amount : null,
-    currency: typeof intent.currency === 'string' ? intent.currency : null,
-    canManageBilling: billing === 'subscription' && Boolean(customer),
-  });
-}
-
-export async function handlePortal(request: Request, env: NorthstarEnv): Promise<Response> {
   if (request.method !== 'POST') return methodNotAllowed('POST');
   const blocked = guardBrowser(request);
   if (blocked) return blocked;
-  if (!nonempty(env.STRIPE_SECRET_KEY)) {
-    return json({ configured: false, code: 'not_configured', message: NOT_CONFIGURED_MESSAGE });
-  }
+  const unavailable = () => json({ ok: false, code: 'verification', message: 'Payment status could not be verified.' }, 403);
+  if (!nonempty(env.STRIPE_SECRET_KEY)) return unavailable();
   const fields = await readFields(request);
   if (fields instanceof Response) return fields;
-  let customerId = '';
-  const sessionId = cleanText(fields.sessionId, 120);
-  const paymentIntentId = cleanText(fields.paymentIntentId, 120);
-  if (sessionId) {
-    const retrieved = await retrieveCheckoutSession(env, sessionId);
-    if (!retrieved.ok) return json({ configured: true, ok: false, code: 'stripe_error', message: retrieved.error }, retrieved.status);
-    if (retrieved.session.mode === 'subscription' && typeof retrieved.session.customer === 'string') {
-      customerId = retrieved.session.customer;
-    }
-  } else if (paymentIntentId) {
-    const retrieved = await retrievePaymentIntent(env, paymentIntentId);
-    if (!retrieved.ok) return json({ configured: true, ok: false, code: 'stripe_error', message: retrieved.error }, retrieved.status);
-    const metadata = retrieved.intent.metadata;
-    const billing = metadata && typeof metadata === 'object' && 'billing' in metadata ? metadata.billing : '';
-    if (billing === 'subscription' && typeof retrieved.intent.customer === 'string') customerId = retrieved.intent.customer;
-  }
-  if (!customerId) {
-    return json(
-      {
-        configured: true,
-        ok: false,
-        code: 'no_subscription',
-        message: 'This checkout isn’t a monthly subscription. Email hello@northstarcrate.com and we’ll help.',
-      },
-      400,
-    );
-  }
-  const portal = await createPortalSession(env, customerId, `${new URL(request.url).origin}/shop`);
-  if ('error' in portal) return json({ configured: true, ok: false, code: 'stripe_error', message: portal.error }, portal.status);
-  return json({ configured: true, ok: true, url: portal.url });
+  const id = fields.paymentIntentId || '';
+  const secret = fields.clientSecret || '';
+  if (!/^pi_[A-Za-z0-9_]{1,120}$/.test(id) || !secret.startsWith(id + '_secret_') || secret.length > 250) return unavailable();
+  const retrieved = await retrievePaymentIntent(env, id);
+  if (!retrieved.ok) return unavailable();
+  const intent = retrieved.intent;
+  if (typeof intent.client_secret !== 'string' || !timingSafeEqual(intent.client_secret, secret)) return unavailable();
+  const product = productFromSession(intent);
+  return json({
+    ok: true,
+    paymentStatus: typeof intent.status === 'string' ? intent.status : 'unknown',
+    productName: product?.name ?? null,
+  });
 }
 
 export async function handleWebhook(request: Request, env: NorthstarEnv): Promise<Response> {
@@ -339,13 +265,18 @@ export async function handleWebhook(request: Request, env: NorthstarEnv): Promis
   if (!/^evt_[A-Za-z0-9_]+$/.test(eventId) || !eventType) {
     return json({ ok: false, code: 'invalid', message: 'Invalid event.' }, 400);
   }
+  const keyMode = /^pk_(test|live)_/.exec(publishableKey(env) || '')?.[1];
+  if (keyMode && (record.livemode === true) !== (keyMode === 'live')) {
+    return json({ ok: false, code: 'mode_mismatch', message: 'Unexpected Stripe environment.' }, 400);
+  }
+  if (record.livemode === true && !env.DB) {
+    return json({ ok: false, code: 'no_storage', message: 'Order storage is unavailable.' }, 500);
+  }
   const dataObject = record.data;
   const stripeObject =
     dataObject && typeof dataObject === 'object' && 'object' in dataObject && dataObject.object && typeof dataObject.object === 'object'
       ? (dataObject.object as Record<string, unknown>)
       : {};
-  if (eventType === 'payment_intent.succeeded') await ingestStripePayment(env, stripeObject);
-  if (eventType.startsWith('customer.subscription.')) await ingestStripeSubscription(env, stripeObject);
   if (!env.NORTHSTAR_KV) {
     return json(
       {
@@ -359,12 +290,12 @@ export async function handleWebhook(request: Request, env: NorthstarEnv): Promis
   const kv = env.NORTHSTAR_KV;
   const seen = await kv.get(`event:${eventId}`);
   if (seen) return json({ received: true, duplicate: true });
-  const data = record.data;
-  const object =
-    data && typeof data === 'object' && 'object' in data && data.object && typeof data.object === 'object'
-      ? (data.object as Record<string, unknown>)
-      : {};
-  const summary = summarizeEvent(eventType, object);
+  if (eventType === 'payment_intent.succeeded') await ingestStripePayment(env, stripeObject);
+  const invoiceRecorded = eventType === 'invoice.paid' && await ingestStripeInvoice(env, stripeObject);
+  if (eventType.startsWith('customer.subscription.')) await ingestStripeSubscription(env, stripeObject);
+  const summary = summarizeEvent(eventType, stripeObject);
+  if (eventType === 'invoice.paid') summary.record.fulfilled = invoiceRecorded;
+  if (summary.key) await kv.put(summary.key, JSON.stringify(summary.record));
   await kv.put(
     `event:${eventId}`,
     JSON.stringify({
@@ -376,7 +307,6 @@ export async function handleWebhook(request: Request, env: NorthstarEnv): Promis
       summary,
     }),
   );
-  if (summary.key) await kv.put(summary.key, JSON.stringify(summary.record));
   return json({ received: true, stored: true, fulfilled: summary.record.fulfilled === true });
 }
 
@@ -431,15 +361,16 @@ function summarizeEvent(eventType: string, object: Record<string, unknown>): {
   if (eventType === 'invoice.paid' || eventType === 'invoice.payment_failed') {
     const invoiceId = typeof object.id === 'string' ? object.id : '';
     const reason = typeof object.billing_reason === 'string' ? object.billing_reason : '';
+    const parent = object.parent as { subscription_details?: { subscription?: unknown } } | null | undefined;
     const record = {
       kind: 'invoice',
       eventType,
-      fulfilled: eventType === 'invoice.paid' && reason !== 'subscription_create',
+      fulfilled: false,
       invoiceId,
-      subscriptionId: typeof object.subscription === 'string' ? object.subscription : null,
+      subscriptionId: typeof parent?.subscription_details?.subscription === 'string' ? parent.subscription_details.subscription : null,
       amountPaid: typeof object.amount_paid === 'number' ? object.amount_paid : null,
       currency: typeof object.currency === 'string' ? object.currency : null,
-      billingReason: typeof object.billing_reason === 'string' ? object.billing_reason : null,
+      billingReason: reason || null,
       email: emailFrom(object),
       status: typeof object.status === 'string' ? object.status : null,
     };
@@ -514,8 +445,6 @@ function paymentShipping(object: Record<string, unknown>): Record<string, string
   if (!address || typeof address !== 'object') return shippingBits(object);
   return {
     name: 'name' in shipping && typeof shipping.name === 'string' ? shipping.name : null,
-    line1: stringField(address, 'line1'),
-    line2: stringField(address, 'line2'),
     city: stringField(address, 'city'),
     state: stringField(address, 'state'),
     postalCode: stringField(address, 'postal_code'),
@@ -537,8 +466,7 @@ export async function handleApi(request: Request, env: NorthstarEnv): Promise<Re
     if (path === '/api/payment-status') return await handlePaymentStatus(request, env);
     if (path === '/api/subscribe') return await handleSubscribe(request, env);
     if (path === '/api/contact') return await handleContact(request, env);
-    if (path === '/api/session') return await handleSession(request, env);
-    if (path === '/api/portal') return await handlePortal(request, env);
+    if (path.startsWith('/api/billing/')) return await handleBilling(request, env, path.slice('/api/billing/'.length));
     if (path === '/api/webhook') return await handleWebhook(request, env);
     return json({ ok: false, code: 'not_found', message: 'Not found.' }, 404);
   } catch (error) {

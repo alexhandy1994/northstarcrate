@@ -57,7 +57,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'Can I skip or cancel?',
     answer:
-      'Yes. Email hello@northstarcrate.com before the next billing date to skip a month or cancel. When the Stripe customer portal is turned on, you can also cancel from the link on your receipt and on the checkout success page. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
+      'Yes. Email hello@northstarcrate.com before the next billing date to skip a month or cancel. You can also cancel future renewals from Manage billing on our website. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
     href: '/shipping',
     hrefLabel: 'Shipping and returns',
   },

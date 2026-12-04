@@ -13,7 +13,7 @@ import { site } from '../config/site';
         If your payment went through, Stripe is emailing a receipt. The first crate ships in {site.shipStart}. We ship after payment succeeds, not just because this page opened.
       </p>
       <p>
-        <button class="btn" type="button" data-portal hidden>Manage billing</button>
+        <a class="btn" href="/billing" data-astro-reload rel="noreferrer">Manage a subscription</a>
       </p>
       <p><a href="/shop">Back to the shop</a></p>
     </div>

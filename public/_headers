@@ -8,3 +8,11 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/success*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
+/billing*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer

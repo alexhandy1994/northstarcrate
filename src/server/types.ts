@@ -7,6 +7,9 @@ export interface NorthstarEnv {
   STRIPE_SECRET_KEY?: string;
   STRIPE_PUBLISHABLE_KEY?: string;
   STRIPE_API_VERSION?: string;
+  BILLING_ORIGIN?: string;
+  BILLING_EMAIL_FROM?: string;
+  BILLING_EMAIL_API_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_MONTHLY?: string;
   STRIPE_PRICE_GIFT?: string;

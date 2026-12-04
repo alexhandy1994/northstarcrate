@@ -1,4 +1,5 @@
 import { getProduct, type CatalogProduct } from '../config/products';
+import { billingConfigured } from './billing-config';
 import type { NormalizedAddress } from './shipping';
 import { nonempty, type NorthstarEnv } from './types';
 
@@ -11,8 +12,6 @@ export interface Payer {
 export const STRIPE_API_VERSION = '2026-11-18.endive';
 
 const CHECKOUT_HOST = 'checkout.stripe.com';
-const PORTAL_HOST = 'billing.stripe.com';
-
 export function priceIdFor(env: NorthstarEnv, product: CatalogProduct): string | undefined {
   return nonempty(env[product.priceEnv]);
 }
@@ -24,7 +23,15 @@ export function publishableKey(env: NorthstarEnv): string | undefined {
 }
 
 export function checkoutConfigured(env: NorthstarEnv, product: CatalogProduct): boolean {
-  return Boolean(nonempty(env.STRIPE_SECRET_KEY) && publishableKey(env) && priceIdFor(env, product));
+  const publicKey = publishableKey(env);
+  const secretKey = nonempty(env.STRIPE_SECRET_KEY);
+  const publicMode = /^pk_(test|live)_/.exec(publicKey || '')?.[1];
+  const secretMode = /^(?:sk|rk)_(test|live)_/.exec(secretKey || '')?.[1];
+  if ((publicMode === 'live' || secretMode === 'live') &&
+      (publicMode !== 'live' || secretMode !== 'live' || !env.DB || !env.NORTHSTAR_KV ||
+       !nonempty(env.STRIPE_WEBHOOK_SECRET) || !nonempty(env.CF_ACCESS_TEAM_DOMAIN) ||
+       !nonempty(env.CF_ACCESS_AUD) || !billingConfigured(env))) return false;
+  return Boolean(secretKey && publicKey && priceIdFor(env, product));
 }
 
 export function redactSecrets(input: string): string {
@@ -44,7 +51,7 @@ export function integrationIdentifier(productId: string): string {
   return `northstar_${slug}_${randomLetters(8)}`;
 }
 
-function encodeForm(fields: Array<[string, string]>): string {
+export function encodeForm(fields: Array<[string, string]>): string {
   return fields
     .map(([key, value]) => {
       if (value.includes('{CHECKOUT_SESSION_ID}')) {
@@ -67,7 +74,7 @@ function httpsHost(value: unknown, host: string): string | undefined {
   return undefined;
 }
 
-async function stripeRequest(
+export async function stripeRequest(
   env: NorthstarEnv,
   path: string,
   init: { method: 'GET' | 'POST'; body?: string; idempotencyKey?: string },
@@ -195,6 +202,7 @@ export function subscriptionFields(customerId: string, price: string, product: C
     ['metadata[product_name]', product.name],
     ['metadata[billing]', 'subscription'],
     ['metadata[ship_start]', '2027-01'],
+    ['metadata[billing_start_month]', new Date().toISOString().slice(0, 7)],
   ];
 }
 
@@ -359,41 +367,6 @@ export async function retrieveCheckoutSession(
   }
 }
 
-export async function createPortalSession(
-  env: NorthstarEnv,
-  customerId: string,
-  returnUrl: string,
-): Promise<{ url: string } | { error: string; status: number }> {
-  if (!customerId.startsWith('cus_')) return { error: 'No billing profile on that checkout.', status: 400 };
-  try {
-    const result = await stripeRequest(env, 'billing_portal/sessions', {
-      method: 'POST',
-      body: encodeForm([
-        ['customer', customerId],
-        ['return_url', returnUrl],
-      ]),
-    });
-    const url = httpsHost(result.json.url, PORTAL_HOST);
-    if (!result.ok || !url) {
-      console.error('stripe_portal_failed', result.status, stripeErrorCode(result.json));
-      return { error: 'The billing portal isn’t available yet. Email hello@northstarcrate.com.', status: 502 };
-    }
-    return { url };
-  } catch (error) {
-    console.error('stripe_portal_unreachable', error instanceof Error ? error.name : 'error');
-    return { error: 'We couldn’t reach Stripe.', status: 502 };
-  }
-}
-
-function stripeErrorCode(payload: Record<string, unknown>): string {
-  const error = payload.error;
-  if (error && typeof error === 'object') {
-    if ('code' in error && typeof error.code === 'string') return error.code;
-    if ('type' in error && typeof error.type === 'string') return error.type;
-  }
-  return 'unknown';
-}
-
 export function productFromSession(session: Record<string, unknown>): CatalogProduct | undefined {
   const metadata = session.metadata;
   const id =
@@ -437,4 +410,12 @@ export async function verifyStripeSignature(
   const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`));
   const expected = [...new Uint8Array(mac)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   return signatures.some((signature) => timingSafeEqual(signature, expected));
+}
+function stripeErrorCode(payload: Record<string, unknown>): string {
+  const error = payload.error;
+  if (error && typeof error === 'object') {
+    if ('code' in error && typeof error.code === 'string') return error.code;
+    if ('type' in error && typeof error.type === 'string') return error.type;
+  }
+  return 'unknown';
 }

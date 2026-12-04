@@ -17,7 +17,7 @@ import CheckoutForm from './CheckoutForm.astro';
             <li>{item}</li>
           ))}
         </ul>
-        <CheckoutForm product={product} instance="pricing" variant={product.id === 'monthly' ? 'primary' : 'gold'} />
+        <CheckoutForm product={product} variant={product.id === 'monthly' ? 'primary' : 'gold'} />
       </article>
     ))
   }

@@ -35,11 +35,7 @@ function bindDocumentOnce(): void {
     if (target.closest('#site-nav a')) closeNav();
     const copy = target.closest('[data-copy-email]');
     if (copy instanceof HTMLButtonElement) void copyEmail(copy);
-    const portal = target.closest('[data-portal]');
-    if (portal instanceof HTMLButtonElement) {
-      event.preventDefault();
-      void openPortal(portal);
-    }
+
   });
 
   document.addEventListener(
@@ -94,7 +90,7 @@ function setupMarquee(): void {
   button.addEventListener('click', () => {
     const paused = track.classList.toggle('is-paused');
     button.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    button.textContent = paused ? 'Play scrolling names' : 'Pause scrolling names';
+    button.textContent = paused ? 'Play scrolling logos' : 'Pause scrolling logos';
   });
 }
 
@@ -193,76 +189,36 @@ async function setupSuccess(): Promise<void> {
   if (!root || root.dataset.bound === '1') return;
   root.dataset.bound = '1';
   const status = root.querySelector<HTMLElement>('[data-success-status]');
-  const portal = root.querySelector<HTMLButtonElement>('[data-portal]');
   const params = new URLSearchParams(location.search);
   if (!status) return;
   if (params.get('demo') === '1') {
-    status.textContent =
-      'This is a preview. No payment was started, and no card was charged. Add Stripe keys when you want to take a real preorder. First crates ship in January 2027.';
+    status.textContent = 'This is a preview. No payment was started, and no card was charged.';
     return;
   }
   const paymentIntentId = params.get('payment_intent') || '';
-  const sessionId = params.get('session_id') || '';
-  const statusUrl = /^pi_[A-Za-z0-9_]+$/.test(paymentIntentId)
-    ? `/api/payment-status?payment_intent=${encodeURIComponent(paymentIntentId)}`
-    : /^cs_[A-Za-z0-9_]+$/.test(sessionId)
-      ? `/api/session?session_id=${encodeURIComponent(sessionId)}`
-      : '';
-  if (!statusUrl) return;
-  if (portal) portal.dataset.paymentIntentId = paymentIntentId;
+  const clientSecret = params.get('payment_intent_client_secret') || '';
+  if (!paymentIntentId || !clientSecret) return;
+  history.replaceState(history.state, '', location.pathname);
   try {
-    const response = await fetch(statusUrl, {
-      headers: { accept: 'application/json' },
+    const response = await fetch('/api/payment-status', {
+      method: 'POST',
+      referrerPolicy: 'origin',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ paymentIntentId, clientSecret }),
     });
-    const data = (await response.json()) as {
-      configured?: boolean;
-      message?: string;
-      paymentStatus?: string;
-      productName?: string | null;
-      canManageBilling?: boolean;
-    };
-    if (data.configured === false) {
-      status.textContent = data.message || status.textContent;
-      return;
-    }
+    if (!response.ok) return;
+    const data = (await response.json()) as { paymentStatus?: string; productName?: string | null };
     if (data.paymentStatus === 'paid' || data.paymentStatus === 'succeeded' || data.paymentStatus === 'no_payment_required') {
       const name = data.productName ? ` for the ${data.productName}` : '';
       status.textContent = `Payment received${name}. A Stripe receipt is on its way. The first crate ships in January 2027.`;
-      if (portal && data.canManageBilling) portal.hidden = false;
       return;
     }
-    if (data.paymentStatus === 'unpaid') {
+    if (data.paymentStatus === 'processing' || data.paymentStatus === 'requires_payment_method') {
       status.textContent =
         'Stripe still shows this payment as unfinished. You’ll get an email when it completes. We don’t ship a crate until payment succeeds.';
     }
   } catch {
     // The default sentence on the page stays.
-  }
-}
-
-async function openPortal(button: HTMLButtonElement): Promise<void> {
-  const params = new URLSearchParams(location.search);
-  const status = document.querySelector('[data-success-status]');
-  button.disabled = true;
-  try {
-    const response = await fetch('/api/portal', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sessionId: params.get('session_id') || '',
-        paymentIntentId: params.get('payment_intent') || button.dataset.paymentIntentId || '',
-      }),
-    });
-    const data = (await response.json()) as { url?: string; message?: string };
-    if (typeof data.url === 'string' && isStripeUrl(data.url)) {
-      window.location.assign(data.url);
-      return;
-    }
-    if (status) status.textContent = data.message || 'The billing portal isn’t available yet. Email hello@northstarcrate.com.';
-  } catch {
-    if (status) status.textContent = 'We couldn’t open billing. Email hello@northstarcrate.com.';
-  } finally {
-    button.disabled = false;
   }
 }
 
