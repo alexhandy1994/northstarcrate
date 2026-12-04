@@ -1,0 +1,24 @@
+---
+import { cadenceLabel, formatPrice, products } from '../config/products';
+import CheckoutForm from './CheckoutForm.astro';
+---
+
+<div class="price-grid">
+  {
+    products.map((product) => (
+      <article class:list={['price-card', product.id === 'monthly' && 'is-featured']} id={product.id}>
+        {product.id === 'monthly' && <p class="ribbon">The monthly crate</p>}
+        <h3>{product.name}</h3>
+        <p class="amount">{formatPrice(product.amountCents)}</p>
+        <p class="cadence">{cadenceLabel(product)}{product.shippingIncluded ? ' · shipping included' : ''}</p>
+        <p>{product.summary}</p>
+        <ul>
+          {product.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <CheckoutForm product={product} variant={product.id === 'monthly' ? 'primary' : 'gold'} />
+      </article>
+    ))
+  }
+</div>

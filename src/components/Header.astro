@@ -1,0 +1,38 @@
+---
+import Star from './Star.astro';
+import { site } from '../config/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { href: '/shop', label: 'Shop' },
+  { href: '/makers', label: 'Makers' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/shipping', label: 'Shipping' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<a class="skip" href="#main">Skip to content</a>
+<p class="announce">Preorders are open. First crates ship {site.shipStart}. <a href="/shop">See prices</a></p>
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="logo" href="/">
+      <span class="logo-mark"><Star size={18} /></span>
+      <span>Northstar Crate</span>
+    </a>
+    <nav id="site-nav" class="nav-panel" aria-label="Primary">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="btn header-cta" href="/shop#monthly">Preorder</a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span>
+      <span class="sr">Menu</span>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../config/site';
+---
+
+<Base
+  title="Shipping & returns"
+  description="Damaged and lost Northstar Crate orders, wrong addresses, food returns, and how skipping or canceling works."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Shipping & returns" />
+      <h1>If a crate goes sideways</h1>
+      <p class="lede">Last updated December 4, 2026. Email {site.email}. We reply within 2 business days.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap prose">
+      <h2>Where and when we ship</h2>
+      <p>
+        We ship to the contiguous United States (the lower 48). Shipping is included in the prices on this site. We don’t ship to Alaska, Hawaii, or outside the U.S. The first crates ship in {site.shipStart}. After that, monthly crates ship once a month.
+      </p>
+      <p>Use a street address a carrier can deliver to. The order number we ask for is the one in your Stripe receipt.</p>
+
+      <h2>Damaged items</h2>
+      <p>
+        If something in your crate arrives damaged, email {site.email} within 7 days. Include your order number and a photo. We’ll send a free replacement or a refund.
+      </p>
+
+      <h2>Lost packages</h2>
+      <p>
+        If tracking shows delivered and the crate isn’t there, contact us within 7 days of the delivered scan. If tracking hasn’t updated in 7 days or more, contact us then too. We’ll send one free replacement or a refund.
+      </p>
+
+      <h2>Wrong address</h2>
+      <p>We can’t replace a crate sent to an address that was entered wrong at checkout.</p>
+
+      <h2>Food returns</h2>
+      <p>We don’t take returns on food, for safety. You don’t need to send anything back.</p>
+
+      <h2>Subscriptions</h2>
+      <p>
+        A replacement doesn’t change your subscription. You can skip or cancel before the next billing date. Email us to skip a month or to cancel. You can also cancel future renewals from <a href="/billing">Manage billing</a> on our website. Canceling stops future charges. It doesn’t automatically refund a charge that already went through.
+      </p>
+    </div>
+  </section>
+</Base>

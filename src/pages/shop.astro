@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Pricing from '../components/Pricing.astro';
+import { site } from '../config/site';
+---
+
+<Base
+  title="Shop"
+  description="Monthly Box $55 with shipping. Gift Crate $79. Prepaid gifts are $165 for 3 months and $330 for 6 months. Preorder for January 2027."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Shop" />
+      <h1>Preorder a crate</h1>
+      <p class="lede">
+        You’re charged at checkout. The first shipping month is {site.shipStart}. Monthly boxes bill again each month. Gifts are a single payment and don’t renew.
+      </p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <Pricing />
+      <div class="callout callout-gap">
+        <p>
+          <strong>Lower 48 only.</strong> Checkout on this site declines Alaska, Hawaii, Puerto Rico, and APO, FPO, or DPO addresses. <a href="/shipping">Shipping & returns</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

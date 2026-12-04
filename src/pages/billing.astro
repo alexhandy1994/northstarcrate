@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+---
+<Base title="Manage billing" description="Manage your Northstar Crate subscription." noindex>
+  <section class="page-hero">
+    <div class="wrap" data-billing>
+      <Eyebrow text="Your account" />
+      <h1>Manage billing</h1>
+      <p class="lede">Update your payment card or stop your subscription from renewing.</p>
+      <p data-billing-note role="status" aria-live="polite"></p>
+      <form method="post" data-billing-login>
+        <label for="billing-email">Email from checkout</label>
+        <input id="billing-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <button class="btn" type="submit">Email me a sign-in link</button>
+      </form>
+      <button class="btn" data-billing-verify type="button" hidden>Continue to billing</button>
+      <section data-billing-account hidden aria-labelledby="billing-account-title">
+        <h2 id="billing-account-title">Your subscriptions</h2>
+        <div data-billing-plans></div>
+        <form data-billing-card hidden aria-labelledby="billing-card-title">
+          <h3 id="billing-card-title">New payment card</h3>
+          <p>This card will be used for future renewals.</p>
+          <div data-card-input></div>
+          <p><button class="btn" type="submit">Save card</button> <button type="button" data-card-close>Back</button></p>
+        </form>
+        <p><button type="button" data-billing-logout>Sign out</button></p>
+      </section>
+      <p>Need help? <a href="/contact">Contact Northstar Crate</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  [data-billing] { max-width: 45rem; }
+  [data-billing-login] > * { display: block; margin-block: .65rem; }
+  [data-billing-login] input { width: min(100%, 26rem); }
+  [data-billing] [hidden] { display: none !important; }
+  [data-card-input] { background: white; border: 1px solid #6b746f; padding: .85rem; border-radius: .4rem; }
+</style>
+<script>
+  import '../scripts/billing-page';
+</script>

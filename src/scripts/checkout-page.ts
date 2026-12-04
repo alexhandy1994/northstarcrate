@@ -1,0 +1,326 @@
+import { loadStripe, type Stripe, type StripeAddressElement, type StripeElements, type StripePaymentElement } from '@stripe/stripe-js';
+import { cadenceLabel, formatPrice, getProduct, type CatalogProduct } from '../config/products';
+import { shippingError, type ShippingInput } from '../server/shipping';
+
+type Step = 'summary' | 'contact' | 'shipping' | 'payment';
+const STEPS: Step[] = ['summary', 'contact', 'shipping', 'payment'];
+
+interface AddressFields extends ShippingInput {
+  name?: string;
+}
+
+let stripe: Stripe | null = null;
+let elements: StripeElements | null = null;
+let addressElement: StripeAddressElement | null = null;
+let paymentElement: StripePaymentElement | null = null;
+let configured = false;
+let publishableKey = '';
+let product: CatalogProduct | null = null;
+let useManualAddress = true;
+
+function boot(): void {
+  const app = document.getElementById('checkout-app');
+  if (!app || app.dataset.bound === '1') return;
+  app.dataset.bound = '1';
+  const params = new URLSearchParams(location.search);
+  product = getProduct(params.get('product') || '') ?? null;
+  const missing = document.getElementById('checkout-missing');
+  if (!product) {
+    if (missing) missing.hidden = false;
+    return;
+  }
+  app.hidden = false;
+  paintSummary(product);
+  void loadConfig();
+  app.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const next = target.closest('[data-next]');
+    if (next instanceof HTMLButtonElement) {
+      event.preventDefault();
+      showStep(next.dataset.next as Step);
+    }
+    if (target.closest('#pay-button')) {
+      event.preventDefault();
+      void pay();
+    }
+  });
+  app.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    event.preventDefault();
+    const panel = form.dataset.panel;
+    if (panel === 'contact') void continueContact();
+    if (panel === 'shipping') void continueShipping();
+  });
+  showStep('summary');
+}
+
+function paintSummary(item: CatalogProduct): void {
+  const title = document.getElementById('checkout-title');
+  if (title) title.textContent = item.name;
+  const copy = document.getElementById('summary-copy');
+  if (copy) copy.textContent = item.summary;
+  const list = document.getElementById('summary-points');
+  if (list) {
+    list.replaceChildren(
+      ...item.highlights.map((highlight) => {
+        const li = document.createElement('li');
+        li.textContent = highlight;
+        return li;
+      }),
+    );
+  }
+  const name = document.getElementById('aside-name');
+  const price = document.getElementById('aside-price');
+  const cadence = document.getElementById('aside-cadence');
+  if (name) name.textContent = item.name;
+  if (price) price.textContent = formatPrice(item.amountCents);
+  if (cadence) cadence.textContent = `${cadenceLabel(item)} · shipping included`;
+  const pay = document.querySelector('#pay-button span');
+  if (pay) pay.textContent = item.billing === 'subscription' ? `Start monthly · ${formatPrice(item.amountCents)}` : `Pay ${formatPrice(item.amountCents)}`;
+}
+
+async function loadConfig(): Promise<void> {
+  try {
+    const response = await fetch('/api/config', { headers: { accept: 'application/json' } });
+    const data = (await response.json()) as { configured?: boolean; publishableKey?: string | null };
+    configured = Boolean(data.configured && data.publishableKey);
+    publishableKey = data.publishableKey || '';
+  } catch {
+    configured = false;
+  }
+  if (configured && product) await mountElements(product);
+  else useManualAddress = true;
+}
+
+async function mountElements(item: CatalogProduct): Promise<void> {
+  stripe = await loadStripe(publishableKey);
+  if (!stripe) {
+    configured = false;
+    useManualAddress = true;
+    return;
+  }
+  elements = stripe.elements({
+    mode: item.billing === 'subscription' ? 'subscription' : 'payment',
+    amount: item.amountCents,
+    currency: 'usd',
+    appearance: {
+      theme: 'stripe',
+      variables: {
+        colorPrimary: '#0c5ed4',
+        colorBackground: '#f8fbff',
+        colorText: '#17233a',
+        colorDanger: '#c81e45',
+        fontFamily: 'Atkinson Hyperlegible, Segoe UI, sans-serif',
+        borderRadius: '16px',
+        spacingUnit: '4px',
+      },
+    },
+  });
+  addressElement = elements.create('address', {
+    mode: 'shipping',
+    allowedCountries: ['US'],
+    defaultValues: { address: { country: 'US' } },
+  });
+  paymentElement = elements.create('payment', { layout: 'tabs' });
+  addressElement.mount('#address-element');
+  paymentElement.mount('#payment-element');
+  useManualAddress = false;
+  const manual = document.getElementById('manual-address');
+  if (manual) manual.hidden = true;
+  document.querySelectorAll('#manual-address input, #manual-address select').forEach((field) => {
+    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
+      field.required = false;
+      field.disabled = true;
+    }
+  });
+}
+
+function showStep(step: Step): void {
+  if (!STEPS.includes(step)) return;
+  document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
+    panel.hidden = panel.dataset.panel !== step;
+  });
+  document.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((tab) => {
+    const on = tab.dataset.stepTab === step;
+    tab.classList.toggle('is-current', on);
+    tab.setAttribute('aria-current', on ? 'step' : 'false');
+  });
+  if (step === 'payment') preparePaymentCopy();
+}
+
+function preparePaymentCopy(): void {
+  const demo = document.getElementById('payment-demo');
+  const intro = document.getElementById('payment-intro');
+  const pay = document.querySelector('#pay-button span');
+  if (demo) demo.hidden = configured;
+  if (intro) intro.hidden = !configured;
+  if (!configured && pay && product) pay.textContent = 'Finish preview';
+}
+
+function note(step: Step, message: string, isError = true): void {
+  const el = document.querySelector<HTMLElement>(`[data-step-note="${step}"]`);
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-error', isError && message.length > 0);
+}
+
+function contactValues(): { name: string; email: string; phone: string } {
+  return {
+    name: valueOf('buyer-name'),
+    email: valueOf('buyer-email'),
+    phone: valueOf('buyer-phone'),
+  };
+}
+
+function valueOf(id: string): string {
+  const field = document.getElementById(id);
+  return field instanceof HTMLInputElement || field instanceof HTMLSelectElement ? field.value.trim() : '';
+}
+
+function continueContact(): void {
+  const contact = contactValues();
+  const digits = contact.phone.replace(/\D/g, '');
+  if (contact.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) || digits.length < 10) {
+    note('contact', 'Add your name, a real email address, and a phone number.');
+    return;
+  }
+  note('contact', '');
+  if (addressElement) {
+    addressElement.update({ defaultValues: { name: contact.name, address: { country: 'US' } } });
+  }
+  showStep('shipping');
+}
+
+async function readAddress(): Promise<AddressFields | null> {
+  if (addressElement && !useManualAddress) {
+    const result = await addressElement.getValue();
+    if (!result.complete) {
+      note('shipping', 'Finish the shipping address.');
+      return null;
+    }
+    return {
+      name: result.value.name,
+      line1: result.value.address.line1 ?? '',
+      line2: result.value.address.line2 ?? '',
+      city: result.value.address.city ?? '',
+      state: result.value.address.state ?? '',
+      postalCode: result.value.address.postal_code ?? '',
+      country: result.value.address.country ?? 'US',
+    };
+  }
+  return {
+    line1: valueOf('line1'),
+    line2: valueOf('line2'),
+    city: valueOf('city'),
+    state: valueOf('state'),
+    postalCode: valueOf('postal'),
+    country: 'US',
+  };
+}
+
+async function continueShipping(): Promise<void> {
+  const address = await readAddress();
+  if (!address) return;
+  const localError = shippingError(address);
+  if (localError) {
+    note('shipping', localError);
+    return;
+  }
+  const response = await fetch('/api/shipping', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(address),
+  });
+  const data = (await response.json()) as { ok?: boolean; message?: string };
+  if (!response.ok || data.ok === false) {
+    note('shipping', data.message || 'That address isn’t in the lower 48.');
+    return;
+  }
+  note('shipping', '');
+  showStep('payment');
+}
+
+async function pay(): Promise<void> {
+  const button = document.querySelector<HTMLButtonElement>('#pay-button');
+  const label = button?.querySelector('span');
+  const original = label?.textContent || 'Pay';
+  if (button) button.disabled = true;
+  if (!configured || !product) {
+    window.location.assign(`/success?demo=1&product=${encodeURIComponent(product?.id || '')}`);
+    return;
+  }
+  if (label) label.textContent = 'Starting payment…';
+  try {
+    const address = await readAddress();
+    if (!address) {
+      showStep('shipping');
+      return;
+    }
+    const problem = shippingError(address);
+    if (problem) {
+      note('shipping', problem);
+      showStep('shipping');
+      return;
+    }
+    if (!elements || !stripe) throw new Error('Stripe is not ready');
+    const { error: submitError } = await elements.submit();
+    if (submitError) {
+      note('payment', submitError.message || 'Check the payment details.');
+      return;
+    }
+    const contact = contactValues();
+    const response = await fetch('/api/checkout/prepare', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'x-idempotency-key': idempotencyKey(
+          JSON.stringify({ productId: product.id, email: contact.email, address }),
+        ),
+      },
+      body: JSON.stringify({
+        productId: product.id,
+        name: address.name || contact.name,
+        email: contact.email,
+        phone: contact.phone,
+        ...address,
+      }),
+    });
+    const data = (await response.json()) as { configured?: boolean; clientSecret?: string; message?: string };
+    if (data.configured === false) {
+      window.location.assign(`/success?demo=1&product=${encodeURIComponent(product.id)}`);
+      return;
+    }
+    if (!data.clientSecret) {
+      note('payment', data.message || 'Stripe couldn’t start this payment.');
+      return;
+    }
+    const confirmed = await stripe.confirmPayment({
+      elements,
+      clientSecret: data.clientSecret,
+      confirmParams: { return_url: `${location.origin}/success` },
+    });
+    if (confirmed.error) note('payment', confirmed.error.message || 'The payment didn’t go through.');
+  } catch {
+    note('payment', 'We couldn’t reach payment. Try again, or email hello@northstarcrate.com.');
+  } finally {
+    if (button) button.disabled = false;
+    if (label) label.textContent = original;
+  }
+}
+
+function idempotencyKey(payload: string): string {
+  if (sessionStorage.getItem('northstar-pay-payload') === payload) {
+    return sessionStorage.getItem('northstar-pay-key') || crypto.randomUUID();
+  }
+  const key = crypto.randomUUID();
+  sessionStorage.setItem('northstar-pay-key', key);
+  sessionStorage.setItem('northstar-pay-payload', payload);
+  return key;
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+document.addEventListener('astro:page-load', boot);

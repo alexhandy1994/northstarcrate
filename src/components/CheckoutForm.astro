@@ -1,0 +1,14 @@
+---
+import { checkoutLabel, type CatalogProduct } from '../config/products';
+
+interface Props {
+  product: CatalogProduct;
+  variant?: 'primary' | 'gold' | 'ghost';
+  label?: string;
+}
+const { product, variant = 'primary' } = Astro.props;
+const label = Astro.props.label ?? checkoutLabel(product);
+const variantClass = variant === 'gold' ? 'btn-gold' : variant === 'ghost' ? 'btn-ghost' : '';
+---
+
+<a class:list={['btn', 'checkout-link', variantClass]} href={`/checkout?product=${product.id}`}>{label}</a>

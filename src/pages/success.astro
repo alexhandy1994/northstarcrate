@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../config/site';
+---
+
+<Base title="Checkout" description="Northstar Crate checkout confirmation." noindex>
+  <section class="page-hero">
+    <div class="wrap" data-success>
+      <Eyebrow text="Checkout" />
+      <h1>Thanks</h1>
+      <p class="lede" data-success-status>
+        If your payment went through, Stripe is emailing a receipt. The first crate ships in {site.shipStart}. We ship after payment succeeds, not just because this page opened.
+      </p>
+      <p>
+        <a class="btn" href="/billing" data-astro-reload rel="noreferrer">Manage a subscription</a>
+      </p>
+      <p><a href="/shop">Back to the shop</a></p>
+    </div>
+  </section>
+</Base>

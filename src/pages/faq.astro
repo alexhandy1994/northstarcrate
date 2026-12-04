@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import FaqList from '../components/FaqList.astro';
+import { faq, type FaqGroup } from '../data/faq';
+import { site } from '../config/site';
+
+const groups: FaqGroup[] = ['Orders', 'Shipping', 'Gifts', 'Food'];
+---
+
+<Base title="FAQ" description="Answers about Northstar Crate preorders, shipping to the lower 48, gifts, skipping, and cancellations.">
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="FAQ" />
+      <h1>Questions, answered</h1>
+      <p class="lede">If yours isn’t here, email {site.email}. We reply within 2 business days.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap prose">
+      {
+        groups.map((group) => (
+          <div>
+            <h2 class="group-label">{group}</h2>
+            <FaqList items={faq.filter((item) => item.group === group)} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>

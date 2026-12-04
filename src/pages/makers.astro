@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { makers } from '../data/makers';
+---
+
+<Base
+  title="Our makers"
+  description="Minnesota makers in the Northstar Crate rotation: Crapola, Sted Foods, TeaSource, Norsland Lefse, and Hunter's Reserve."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Our makers" />
+      <h1>The people in the box</h1>
+      <p class="lede">
+        These Minnesota makers are in the rotation. A crate doesn’t include every one of them every month, and the pictures below are stand-ins until real photos are dropped in.
+      </p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      {
+        makers.map((maker) => (
+          <article class="maker-profile" id={maker.slug}>
+            <div class:list={['maker-photo', `hue-${maker.slug}`]}>
+              <img src={maker.image} alt={maker.imageAlt} width="800" height="600" />
+              {maker.placeholder && <span class="placeholder-flag">Replace this photo</span>}
+            </div>
+            <div>
+              <p class="kicker">{maker.category}</p>
+              <h2>{maker.name}</h2>
+              <p class="place">{maker.place}</p>
+              <p>{maker.detail}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>

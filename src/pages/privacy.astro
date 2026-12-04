@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../config/site';
+---
+
+<Base title="Privacy" description="Placeholder privacy policy for Northstar Crate LLC. Have a lawyer review it before launch.">
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Privacy" />
+      <h1>Privacy policy</h1>
+      <p class="lede">Draft dated December 4, 2026.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap prose">
+      <aside class="callout">
+        <p><strong>Placeholder.</strong> This is a starting point for {site.legalName}, not a finished policy and not legal advice. Have a lawyer review it before you take real orders.</p>
+      </aside>
+      <h2>Who we are</h2>
+      <p>{site.legalName} in {site.city}, {site.region}. Email {site.email}.</p>
+      <h2>What we collect</h2>
+      <ul>
+        <li>Email address, if you join the signup list, plus the page you signed up from.</li>
+        <li>Name, email, and message, if you use the contact form.</li>
+        <li>Checkout details Stripe sends us after payment: email, product, amount, and shipping city, state, and postal code. Stripe holds your card and the full street address. We don’t receive your full card number.</li>
+      </ul>
+      <h2>Where it lives</h2>
+      <p>
+        Signups, contact messages, and payment records from our Stripe webhook are stored in a Cloudflare KV namespace when that binding is connected. Stripe stores the payment and the full shipping address. This marketing site doesn’t run an analytics cookie.
+      </p>
+      <h2>How we use it</h2>
+      <p>To ship crates, reply to you, and send the notes you asked for. We don’t sell personal information. A lawyer should confirm how that sentence should be written for this business.</p>
+      <h2>How long we keep it</h2>
+      <p>Long enough to ship, to handle a damage or loss claim, and to meet tax and accounting rules. The exact schedule should be set with a lawyer and an accountant.</p>
+      <h2>Your requests</h2>
+      <p>Email {site.email} to ask what we have, or to correct or delete a signup or message. We’ll reply within 2 business days and follow the timeline a lawyer sets.</p>
+      <h2>Cookies</h2>
+      <p>Pages on this site are static. Checkout happens on Stripe, and Stripe may set cookies on Stripe’s own domain while you pay.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../config/site';
+---
+
+<Base title="Terms" description="Placeholder terms for Northstar Crate preorders. Have a lawyer review them before launch.">
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Terms" />
+      <h1>Terms of use</h1>
+      <p class="lede">Draft dated December 4, 2026.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap prose">
+      <aside class="callout">
+        <p><strong>Placeholder.</strong> These terms describe how preorders work today. They are not a complete contract and not legal advice. Have a lawyer add warranty, liability, and dispute language before launch.</p>
+      </aside>
+      <h2>The company</h2>
+      <p>The site is run by {site.legalName}, {site.city}, {site.region}.</p>
+      <h2>Preorders</h2>
+      <p>
+        You pay at checkout. The first shipping month is {site.shipStart}. The monthly box then ships once a month and bills once a month until you cancel. Gift crates and prepaid 3-month and 6-month gifts are a single charge and don’t renew.
+      </p>
+      <h2>Shipping</h2>
+      <p>
+        We ship to the lower 48. The prices shown include that shipping. Damage, loss, wrong addresses, and food returns are covered on the <a href="/shipping">shipping & returns</a> page.
+      </p>
+      <h2>Skipping and canceling</h2>
+      <p>
+        Email {site.email} before the next billing date to skip a month or cancel. Canceling stops future charges. It doesn’t automatically refund a charge that already went through. If you need help with a preorder before it ships, email us.
+      </p>
+      <h2>Prices</h2>
+      <p>The price on the site is the price for a new order that day. If we change it, the site will say so. A subscription keeps the Stripe price from the checkout unless we email you about a change.</p>
+      <h2>Food</h2>
+      <p>Read each maker’s label for allergens. We can’t promise an allergen-free crate. Drinks in the crate are non-alcoholic.</p>
+      <h2>Still to be written by a lawyer</h2>
+      <p>
+        Warranties, limits on liability, and how disputes are handled. A reasonable draft would name Minnesota law, and a lawyer should decide whether that’s the right clause.
+      </p>
+    </div>
+  </section>
+</Base>
