@@ -156,24 +156,16 @@ p { margin: 0 0 0.9rem; }
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 800;
-  font-size: 1.05rem;
   margin-right: auto;
-  white-space: nowrap;
+  line-height: 0;
+  min-width: 0;
 }
-.logo:hover { color: var(--ink); }
-.logo-mark {
-  width: 2.3rem;
-  height: 2.3rem;
-  display: grid;
-  place-items: center;
-  border-radius: 0.8rem;
-  background: var(--blue);
-  color: var(--gold);
-  box-shadow: 0 4px 0 var(--blue-deep);
+.logo img {
+  height: 2.55rem;
+  width: auto;
+  max-width: min(11.5rem, 46vw);
+  object-fit: contain;
+  object-position: left center;
 }
 .nav-toggle {
   width: 3rem;
@@ -760,7 +752,7 @@ main { flex: 1 0 auto; }
   .bento-lead { grid-column: 1 / -1; }
 }
 @media (min-width: 960px) {
-  .logo { font-size: 1.15rem; }
+  .logo img { height: 3.15rem; max-width: 15.5rem; }
   .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 2rem; }
   .hero { padding-top: 1.5rem; }
   .scene { transform: translate(-50%, -50%) scale(1); }

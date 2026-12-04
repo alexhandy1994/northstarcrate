@@ -1,5 +1,4 @@
 ---
-import Star from './Star.astro';
 import { site } from '../config/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -17,8 +16,7 @@ const links = [
 <header class="site-header">
   <div class="wrap header-bar">
     <a class="logo" href="/">
-      <span class="logo-mark"><Star size={18} /></span>
-      <span>Northstar Crate</span>
+      <img src="/logo.png" alt="Northstar Crate" width="1497" height="479" />
     </a>
     <nav id="site-nav" class="nav-panel" aria-label="Primary">
       {
