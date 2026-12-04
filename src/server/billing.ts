@@ -50,7 +50,7 @@ async function signIn(env: NorthstarEnv, request: Request, email: string): Promi
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      redirect: 'error',
+      redirect: 'manual',
       headers: { authorization: 'Bearer ' + env.BILLING_EMAIL_API_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ from: env.BILLING_EMAIL_FROM, to: [email], subject: 'Sign in to Northstar Crate billing',
         text: `Open this link, then choose Continue to billing. It expires in 15 minutes.\n\n${url}\n\nIf you didn’t ask for this link, you can ignore this email.` }),
@@ -58,7 +58,7 @@ async function signIn(env: NorthstarEnv, request: Request, email: string): Promi
     });
     if (response.ok) return accepted();
     console.error('billing_signin_delivery_status', response.status);
-  } catch (error) { console.error('billing_signin_delivery_network_error', error instanceof Error ? error.message.replace(/re_[A-Za-z0-9_-]+/g, '[redacted]') : 'unknown'); }
+  } catch { console.error('billing_signin_delivery_network_error'); }
   await db.prepare('DELETE FROM billing_tokens WHERE digest=?').bind(hashed).run();
   console.error('billing_signin_delivery_failed');
   return accepted();
