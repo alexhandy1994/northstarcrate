@@ -118,7 +118,10 @@ async function mountElements(item: CatalogProduct): Promise<void> {
       },
     },
   });
-  addressElement = elements.create('address', {
+  // Keep shipping in a separate Elements group: the server validates and sets it
+  // on the PaymentIntent, so confirmation must not try to overwrite it.
+  const addressElements = stripe.elements();
+  addressElement = addressElements.create('address', {
     mode: 'shipping',
     allowedCountries: ['US'],
     defaultValues: { address: { country: 'US' } },
