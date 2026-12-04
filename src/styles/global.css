@@ -320,16 +320,11 @@ p { margin: 0 0 0.9rem; }
 .f1 { top: 14%; left: 62%; }
 .f2 { top: 28%; left: 34%; animation-delay: 1.5s; }
 .f3 { top: 10%; left: 28%; animation-delay: 0.6s; }
-.maker-photo.hue-crapola { background: #fff1c2; }
-.maker-photo.hue-sted-foods { background: #ffe3ea; }
-.maker-photo.hue-teasource { background: #daf6ee; }
-.maker-photo.hue-norsland-lefse { background: #e5f0ff; }
-.maker-photo.hue-hunters-reserve { background: #ffe6d6; }
-.wordmark.hue-crapola i { background: #e0a400; }
-.wordmark.hue-sted-foods i { background: #c81e45; }
-.wordmark.hue-teasource i { background: #0b6b5c; }
-.wordmark.hue-norsland-lefse i { background: #0c5ed4; }
-.wordmark.hue-hunters-reserve i { background: #e07a3d; }
+.maker-photo.hue-crapola,
+.maker-photo.hue-sted-foods,
+.maker-photo.hue-teasource,
+.maker-photo.hue-norsland-lefse,
+.maker-photo.hue-hunters-reserve { background: #ffffff; }
 .spark {
   width: 16px;
   height: 16px;
@@ -485,21 +480,18 @@ p { margin: 0 0 0.9rem; }
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: center;
   background: white;
   border: 2px solid var(--line);
   border-radius: 999px;
-  padding: 0.7rem 1rem;
-  font-family: var(--font-display);
-  font-weight: 800;
-  color: var(--ink);
-  white-space: nowrap;
+  padding: 0.45rem 1rem;
+  height: 3.4rem;
 }
-.wordmark i {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--dot, var(--gold));
+.wordmark img {
+  height: 2.1rem;
+  width: auto;
+  max-width: 9rem;
+  object-fit: contain;
 }
 .marquee-toggle {
   display: block;
@@ -569,7 +561,7 @@ p { margin: 0 0 0.9rem; }
 }
 .maker-card:hover { color: var(--ink); border-color: #b9d4f5; }
 .maker-photo { position: relative; aspect-ratio: 4 / 3; background: #eef6ff; border-radius: 24px; overflow: hidden; }
-.maker-photo img { width: 100%; height: 100%; object-fit: cover; }
+.maker-photo img { width: 100%; height: 100%; object-fit: contain; padding: 1.25rem; background: white; }
 .placeholder-flag {
   position: absolute;
   left: 0.75rem;

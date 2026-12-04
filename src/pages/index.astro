@@ -56,9 +56,8 @@ const tiles = [
           [0, 1].map(() => (
             <div class="marquee-group">
               {makers.map((maker) => (
-                <span class:list={['wordmark', `hue-${maker.slug}`]}>
-                  <i></i>
-                  {maker.name}
+                <span class="wordmark">
+                  <img src={maker.image} alt="" height="40" />
                 </span>
               ))}
             </div>
@@ -66,7 +65,7 @@ const tiles = [
         }
       </div>
     </div>
-    <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false">Pause scrolling names</button>
+    <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false">Pause scrolling logos</button>
   </section>
 
   <section class="section reveal" id="how">
@@ -123,7 +122,7 @@ const tiles = [
     <div class="wrap">
       <Eyebrow text="Featured makers" />
       <h2>Names you can actually look up.</h2>
-      <p class="lede">Photos are placeholders. The descriptions stick to who they are and where they make the food.</p>
+      <p class="lede">Five Minnesota makers in the rotation. A crate doesn’t include every one of them every month.</p>
       <div class="maker-grid">
         {makers.map((maker) => <MakerCard maker={maker} />)}
       </div>

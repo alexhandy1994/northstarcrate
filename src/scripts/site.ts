@@ -90,7 +90,7 @@ function setupMarquee(): void {
   button.addEventListener('click', () => {
     const paused = track.classList.toggle('is-paused');
     button.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    button.textContent = paused ? 'Play scrolling names' : 'Pause scrolling names';
+    button.textContent = paused ? 'Play scrolling logos' : 'Pause scrolling logos';
   });
 }
 
