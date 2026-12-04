@@ -1,5 +1,12 @@
 import { getProduct, type CatalogProduct } from '../config/products';
+import type { NormalizedAddress } from './shipping';
 import { nonempty, type NorthstarEnv } from './types';
+
+export interface Payer {
+  name: string;
+  email: string;
+  phone: string;
+}
 
 export const STRIPE_API_VERSION = '2026-11-18.endive';
 
@@ -10,8 +17,14 @@ export function priceIdFor(env: NorthstarEnv, product: CatalogProduct): string |
   return nonempty(env[product.priceEnv]);
 }
 
+export function publishableKey(env: NorthstarEnv): string | undefined {
+  const key = nonempty(env.STRIPE_PUBLISHABLE_KEY);
+  if (!key?.startsWith('pk_')) return undefined;
+  return key;
+}
+
 export function checkoutConfigured(env: NorthstarEnv, product: CatalogProduct): boolean {
-  return Boolean(nonempty(env.STRIPE_SECRET_KEY) && priceIdFor(env, product));
+  return Boolean(nonempty(env.STRIPE_SECRET_KEY) && publishableKey(env) && priceIdFor(env, product));
 }
 
 export function redactSecrets(input: string): string {
@@ -128,6 +141,171 @@ export function checkoutFormBody(product: CatalogProduct, origin: string, price:
   }
 
   return encodeForm(fields);
+}
+
+function shippingFields(prefix: string, payer: Payer, address: NormalizedAddress): Array<[string, string]> {
+  const fields: Array<[string, string]> = [
+    [`${prefix}[name]`, payer.name],
+    [`${prefix}[phone]`, payer.phone],
+    [`${prefix}[address][line1]`, address.line1],
+    [`${prefix}[address][city]`, address.city],
+    [`${prefix}[address][state]`, address.state],
+    [`${prefix}[address][postal_code]`, address.postalCode],
+    [`${prefix}[address][country]`, 'US'],
+  ];
+  if (address.line2) fields.push([`${prefix}[address][line2]`, address.line2]);
+  return fields;
+}
+
+export function giftIntentFields(product: CatalogProduct, payer: Payer, address: NormalizedAddress): Array<[string, string]> {
+  return [
+    ['amount', String(product.amountCents)],
+    ['currency', 'usd'],
+    ['receipt_email', payer.email],
+    ['description', `Northstar Crate ${product.name}. First ship January 2027.`],
+    ['metadata[product_id]', product.id],
+    ['metadata[product_name]', product.name],
+    ['metadata[billing]', 'payment'],
+    ['metadata[ship_start]', '2027-01'],
+    ...shippingFields('shipping', payer, address),
+  ];
+}
+
+export function customerFields(payer: Payer, address: NormalizedAddress, product: CatalogProduct): Array<[string, string]> {
+  return [
+    ['name', payer.name],
+    ['email', payer.email],
+    ['phone', payer.phone],
+    ['metadata[product_id]', product.id],
+    ...shippingFields('shipping', payer, address),
+  ];
+}
+
+export function subscriptionFields(customerId: string, price: string, product: CatalogProduct): Array<[string, string]> {
+  return [
+    ['customer', customerId],
+    ['items[0][price]', price],
+    ['items[0][quantity]', '1'],
+    ['payment_behavior', 'default_incomplete'],
+    ['payment_settings[save_default_payment_method]', 'on_subscription'],
+    ['billing_mode[type]', 'flexible'],
+    ['expand[0]', 'latest_invoice.confirmation_secret'],
+    ['description', 'Northstar Crate monthly box. First ship January 2027.'],
+    ['metadata[product_id]', product.id],
+    ['metadata[product_name]', product.name],
+    ['metadata[billing]', 'subscription'],
+    ['metadata[ship_start]', '2027-01'],
+  ];
+}
+
+function clientSecretFromSubscription(json: Record<string, unknown>): string | undefined {
+  const invoice = json.latest_invoice;
+  if (!invoice || typeof invoice !== 'object') return undefined;
+  const confirmation = 'confirmation_secret' in invoice ? invoice.confirmation_secret : undefined;
+  if (confirmation && typeof confirmation === 'object' && 'client_secret' in confirmation && typeof confirmation.client_secret === 'string') {
+    return confirmation.client_secret;
+  }
+  const paymentIntent = 'payment_intent' in invoice ? invoice.payment_intent : undefined;
+  if (paymentIntent && typeof paymentIntent === 'object' && 'client_secret' in paymentIntent && typeof paymentIntent.client_secret === 'string') {
+    return paymentIntent.client_secret;
+  }
+  return undefined;
+}
+
+export async function createGiftPayment(
+  env: NorthstarEnv,
+  product: CatalogProduct,
+  payer: Payer,
+  address: NormalizedAddress,
+  idempotencyKey: string,
+): Promise<{ clientSecret: string } | { error: string; status: number }> {
+  try {
+    const result = await stripeRequest(env, 'payment_intents', {
+      method: 'POST',
+      body: encodeForm(giftIntentFields(product, payer, address)),
+      idempotencyKey,
+    });
+    const clientSecret = typeof result.json.client_secret === 'string' ? result.json.client_secret : '';
+    if (!result.ok || !clientSecret.startsWith('pi_')) {
+      console.error('stripe_payment_intent_failed', result.status, stripeErrorCode(result.json));
+      return { error: stripeErrorMessage(result.json, 'Stripe couldn’t start this payment.'), status: 502 };
+    }
+    return { clientSecret };
+  } catch (error) {
+    console.error('stripe_payment_intent_unreachable', error instanceof Error ? error.name : 'error');
+    return { error: 'We couldn’t reach Stripe. Try again in a minute.', status: 502 };
+  }
+}
+
+export async function createMonthlySubscription(
+  env: NorthstarEnv,
+  product: CatalogProduct,
+  payer: Payer,
+  address: NormalizedAddress,
+  idempotencyKey: string,
+): Promise<{ clientSecret: string; customerId: string } | { error: string; status: number }> {
+  const price = priceIdFor(env, product);
+  if (!price) return { error: 'Checkout isn’t configured for this crate yet.', status: 200 };
+  try {
+    const customer = await stripeRequest(env, 'customers', {
+      method: 'POST',
+      body: encodeForm(customerFields(payer, address, product)),
+      idempotencyKey: `${idempotencyKey}_customer`,
+    });
+    const customerId = typeof customer.json.id === 'string' ? customer.json.id : '';
+    if (!customer.ok || !customerId.startsWith('cus_')) {
+      console.error('stripe_customer_failed', customer.status, stripeErrorCode(customer.json));
+      return { error: stripeErrorMessage(customer.json, 'Stripe couldn’t save this delivery address.'), status: 502 };
+    }
+    const subscription = await stripeRequest(env, 'subscriptions', {
+      method: 'POST',
+      body: encodeForm(subscriptionFields(customerId, price, product)),
+      idempotencyKey: `${idempotencyKey}_subscription`,
+    });
+    const clientSecret = clientSecretFromSubscription(subscription.json);
+    if (!subscription.ok || !clientSecret) {
+      console.error('stripe_subscription_failed', subscription.status, stripeErrorCode(subscription.json));
+      return { error: stripeErrorMessage(subscription.json, 'Stripe couldn’t start this subscription.'), status: 502 };
+    }
+    const paymentIntentId = clientSecret.split('_secret_')[0];
+    if (paymentIntentId.startsWith('pi_')) {
+      await stripeRequest(env, `payment_intents/${paymentIntentId}`, {
+        method: 'POST',
+        body: encodeForm([
+          ['receipt_email', payer.email],
+          ['metadata[product_id]', product.id],
+          ['metadata[billing]', 'subscription'],
+          ['metadata[ship_start]', '2027-01'],
+          ...shippingFields('shipping', payer, address),
+        ]),
+        idempotencyKey: `${idempotencyKey}_intent`,
+      });
+    }
+    return { clientSecret, customerId };
+  } catch (error) {
+    console.error('stripe_subscription_unreachable', error instanceof Error ? error.name : 'error');
+    return { error: 'We couldn’t reach Stripe. Try again in a minute.', status: 502 };
+  }
+}
+
+export async function retrievePaymentIntent(
+  env: NorthstarEnv,
+  paymentIntentId: string,
+): Promise<{ ok: true; intent: Record<string, unknown> } | { ok: false; error: string; status: number }> {
+  if (!/^pi_[A-Za-z0-9_]+$/.test(paymentIntentId)) {
+    return { ok: false, error: 'That payment link doesn’t look right.', status: 400 };
+  }
+  try {
+    const result = await stripeRequest(env, `payment_intents/${encodeURIComponent(paymentIntentId)}`, { method: 'GET' });
+    if (!result.ok) {
+      console.error('stripe_intent_lookup_failed', result.status, stripeErrorCode(result.json));
+      return { ok: false, error: 'We couldn’t look up that payment.', status: 502 };
+    }
+    return { ok: true, intent: result.json };
+  } catch (error) {
+    console.error('stripe_intent_lookup_unreachable', error instanceof Error ? error.name : 'error');
+    return { ok: false, error: 'We couldn’t reach Stripe.', status: 502 };
+  }
 }
 
 export async function createCheckoutSession(

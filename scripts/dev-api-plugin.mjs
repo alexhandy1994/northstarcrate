@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const KEYS = [
   'STRIPE_SECRET_KEY',
+  'STRIPE_PUBLISHABLE_KEY',
   'STRIPE_API_VERSION',
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_PRICE_MONTHLY',

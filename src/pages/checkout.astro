@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { STATE_OPTIONS } from '../server/shipping';
+---
+
+<Base title="Checkout" description="Preorder a Northstar Crate. Shipping is limited to the lower 48." noindex>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="Checkout" />
+      <h1 id="checkout-title">Your crate</h1>
+      <p class="lede" id="checkout-missing" hidden>Pick a box from the <a href="/shop">shop</a>, then come back here to preorder it.</p>
+    </div>
+  </section>
+  <section class="section" id="checkout-app" hidden>
+    <div class="wrap checkout-layout">
+      <div>
+        <ol class="stepper" aria-label="Checkout steps">
+          <li data-step-tab="summary">1 Summary</li>
+          <li data-step-tab="contact">2 Contact</li>
+          <li data-step-tab="shipping">3 Shipping</li>
+          <li data-step-tab="payment">4 Payment</li>
+        </ol>
+
+        <div class="panel checkout-panel" data-panel="summary">
+          <h2>Order summary</h2>
+          <p id="summary-copy"></p>
+          <ul id="summary-points"></ul>
+          <p class="fine">Charged today. The first crate ships in January 2027.</p>
+          <button class="btn" type="button" data-next="contact">Continue</button>
+        </div>
+
+        <form class="panel checkout-panel" data-panel="contact" hidden>
+          <h2>Who’s this for?</h2>
+          <p>We’ll use this for the receipt and for delivery questions.</p>
+          <div class="field">
+            <label for="buyer-name">Full name</label>
+            <input id="buyer-name" name="name" autocomplete="name" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="buyer-email">Email</label>
+            <input id="buyer-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </div>
+          <div class="field">
+            <label for="buyer-phone">Phone</label>
+            <input id="buyer-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(612) 555-0134" />
+          </div>
+          <p class="form-note" data-step-note="contact"></p>
+          <div class="checkout-nav">
+            <button class="btn btn-ghost" type="button" data-next="summary">Back</button>
+            <button class="btn" type="submit">Continue</button>
+          </div>
+        </form>
+
+        <form class="panel checkout-panel" data-panel="shipping" hidden>
+          <h2>Where should it go?</h2>
+          <p>Lower 48 only. Alaska, Hawaii, Puerto Rico, and APO, FPO, or DPO addresses are declined before payment.</p>
+          <div id="address-element"></div>
+          <div id="manual-address">
+            <div class="field">
+              <label for="line1">Street address</label>
+              <input id="line1" name="line1" autocomplete="shipping address-line1" required maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="line2">Apartment, suite <span class="fine">(optional)</span></label>
+              <input id="line2" name="line2" autocomplete="shipping address-line2" maxlength="120" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" autocomplete="shipping address-level2" required maxlength="80" />
+              </div>
+              <div class="field">
+                <label for="state">State</label>
+                <select id="state" name="state" autocomplete="shipping address-level1" required>
+                  <option value="">Choose</option>
+                  {STATE_OPTIONS.map((state) => <option value={state.code}>{state.name}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="postal">ZIP</label>
+                <input id="postal" name="postalCode" autocomplete="shipping postal-code" inputmode="numeric" required maxlength="10" />
+              </div>
+            </div>
+          </div>
+          <p class="form-note" data-step-note="shipping"></p>
+          <div class="checkout-nav">
+            <button class="btn btn-ghost" type="button" data-next="contact">Back</button>
+            <button class="btn" type="submit">Continue to payment</button>
+          </div>
+        </form>
+
+        <div class="panel checkout-panel" data-panel="payment" hidden>
+          <h2>Payment</h2>
+          <p id="payment-intro">Card, Apple Pay, and Google Pay show up here when this browser and Stripe allow them. Card numbers stay with Stripe.</p>
+          <div id="payment-element"></div>
+          <div id="payment-demo" class="callout" hidden>
+            <p><strong>Checkout isn’t configured.</strong> Add the Stripe publishable key, restricted key, and price IDs to take a real payment. You can still finish this preview. No card is charged.</p>
+          </div>
+          <p class="form-note" data-step-note="payment"></p>
+          <div class="checkout-nav">
+            <button class="btn btn-ghost" type="button" data-next="shipping">Back</button>
+            <button class="btn" type="button" id="pay-button"><span>Pay</span></button>
+          </div>
+        </div>
+      </div>
+      <aside class="panel summary-aside" aria-label="Order summary">
+        <p class="kicker" id="aside-kicker">Preorder</p>
+        <h2 id="aside-name"></h2>
+        <p class="amount" id="aside-price"></p>
+        <p id="aside-cadence"></p>
+      </aside>
+    </div>
+  </section>
+  <script>
+    import '../scripts/checkout-page.ts';
+  </script>
+</Base>

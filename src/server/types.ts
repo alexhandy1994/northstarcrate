@@ -5,6 +5,7 @@ export interface KvLike {
 
 export interface NorthstarEnv {
   STRIPE_SECRET_KEY?: string;
+  STRIPE_PUBLISHABLE_KEY?: string;
   STRIPE_API_VERSION?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_MONTHLY?: string;

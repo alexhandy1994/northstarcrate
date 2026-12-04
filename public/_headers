@@ -3,7 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://*.stripe.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com; style-src 'self'; img-src 'self' data: https://*.stripe.com; font-src 'self'; connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network https://*.stripe.com https://maps.googleapis.com; frame-src https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://*.stripe.com; worker-src blob:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate
 
 /_astro/*

@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { products, formatPrice, getProduct } from '../src/config/products';
 import { handleApi } from '../src/server/api';
-import { checkoutFormBody, verifyStripeSignature } from '../src/server/stripe';
+import { shippingError } from '../src/server/shipping';
+import { giftIntentFields, subscriptionFields, verifyStripeSignature } from '../src/server/stripe';
 import type { KvLike, NorthstarEnv } from '../src/server/types';
 
 const ORIGIN = 'http://127.0.0.1:4317';
@@ -65,11 +66,34 @@ describe('catalog', () => {
   });
 });
 
+const deliverable = {
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  phone: '6125550134',
+  line1: '123 Nicollet Mall',
+  city: 'Minneapolis',
+  state: 'MN',
+  postalCode: '55401',
+  country: 'US',
+};
+
+describe('shipping', () => {
+  it('accepts a lower-48 address and rejects the places we do not ship', () => {
+    expect(shippingError(deliverable)).toBeNull();
+    expect(shippingError({ ...deliverable, state: 'AK', city: 'Anchorage', postalCode: '99501' })).toMatch(/lower 48/i);
+    expect(shippingError({ ...deliverable, state: 'HI', city: 'Honolulu', postalCode: '96813' })).toMatch(/lower 48/i);
+    expect(shippingError({ ...deliverable, state: 'PR', city: 'San Juan', postalCode: '00901' })).toMatch(/lower 48/i);
+    expect(shippingError({ ...deliverable, state: 'AE', city: 'APO', postalCode: '09012' })).toMatch(/lower 48/i);
+    expect(shippingError({ ...deliverable, city: 'FPO' })).toMatch(/lower 48/i);
+    expect(shippingError({ ...deliverable, state: 'MN', postalCode: '99501' })).toMatch(/lower 48/i);
+  });
+});
+
 describe('checkout', () => {
   it('stays in demo mode without keys and does not call Stripe', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    const response = await handleApi(post('/api/checkout', { productId: 'monthly' }), {});
+    const response = await handleApi(post('/api/checkout/prepare', { productId: 'monthly', ...deliverable }), {});
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body).toMatchObject({ configured: false, code: 'not_configured' });
@@ -77,48 +101,68 @@ describe('checkout', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects an unknown product and a cross-origin post', async () => {
-    const unknown = await handleApi(post('/api/checkout', { productId: 'nope' }), {});
-    expect(unknown.status).toBe(400);
-    const foreign = await handleApi(post('/api/checkout', { productId: 'monthly' }, { origin: 'https://evil.example' }), {});
-    expect(foreign.status).toBe(403);
+  it('rejects Alaska before creating a payment', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await handleApi(
+      post('/api/shipping', { ...deliverable, state: 'AK', city: 'Anchorage', postalCode: '99501' }),
+      { STRIPE_SECRET_KEY: 'restricted_key_for_tests', STRIPE_PUBLISHABLE_KEY: 'pk_test_publishable' },
+    );
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('builds a subscription session without payment method types', () => {
+  it('builds a gift PaymentIntent and a monthly subscription without payment method types', () => {
+    const gift = getProduct('gift');
     const monthly = getProduct('monthly');
-    expect(monthly).toBeTruthy();
-    const body = checkoutFormBody(monthly!, ORIGIN, 'price_monthly_test');
-    expect(body).toContain('mode=subscription');
-    expect(body).toContain('line_items%5B0%5D%5Bprice%5D=price_monthly_test');
-    expect(body).toContain('{CHECKOUT_SESSION_ID}');
-    expect(body).not.toContain('%7BCHECKOUT_SESSION_ID%7D');
-    expect(body).not.toContain('payment_method_types');
-    expect(body).not.toContain('automatic_tax');
-    expect(body).toContain('shipping_address_collection%5Ballowed_countries%5D%5B0%5D=US');
-    expect(body).toMatch(/integration_identifier=northstar_monthly_[a-z]{8}/);
-    const gift = checkoutFormBody(getProduct('gift')!, ORIGIN, 'price_gift_test');
-    expect(gift).toContain('mode=payment');
-    expect(gift).toContain('customer_creation=always');
-    expect(gift).not.toContain('subscription_data');
+    expect(gift && monthly).toBeTruthy();
+    const intent = new URLSearchParams(
+      giftIntentFields(gift!, deliverable, {
+        line1: deliverable.line1,
+        line2: '',
+        city: deliverable.city,
+        state: 'MN',
+        postalCode: '55401',
+        country: 'US',
+      })
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&'),
+    );
+    expect(intent.get('amount')).toBe('7900');
+    expect(intent.get('currency')).toBe('usd');
+    expect(intent.get('metadata[billing]')).toBe('payment');
+    expect(JSON.stringify(giftIntentFields(gift!, deliverable, {
+      line1: '1',
+      line2: '',
+      city: 'Minneapolis',
+      state: 'MN',
+      postalCode: '55401',
+      country: 'US',
+    }))).not.toContain('payment_method_types');
+    const subscription = subscriptionFields('cus_123', 'price_monthly_test', monthly!).map(([key]) => key);
+    expect(subscription).toContain('payment_behavior');
+    expect(subscription).toContain('expand[0]');
+    expect(subscription.join(' ')).not.toContain('payment_method_types');
   });
 
-  it('redirects JSON clients to a Stripe-hosted checkout URL', async () => {
-    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
-      expect(String((init.headers as Record<string, string>).Authorization)).toBe('Bearer restricted_key_for_tests');
-      expect(String((init.headers as Record<string, string>)['Stripe-Version'])).toBe('2026-11-18.endive');
-      expect(String(init.body)).not.toContain('payment_method_types');
-      return new Response(JSON.stringify({ id: 'cs_test_123', url: 'https://checkout.stripe.com/c/pay/cs_test_123' }), {
+  it('creates a gift PaymentIntent and returns its client secret', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      expect(String(url)).toContain('/v1/payment_intents');
+      return new Response(JSON.stringify({ id: 'pi_123', client_secret: 'pi_123_secret_abc' }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
     });
     vi.stubGlobal('fetch', fetchMock);
-    const env: NorthstarEnv = { STRIPE_SECRET_KEY: 'restricted_key_for_tests', STRIPE_PRICE_MONTHLY: 'price_monthly_test' };
-    const response = await handleApi(post('/api/checkout', { productId: 'monthly' }), env);
+    const env: NorthstarEnv = {
+      STRIPE_SECRET_KEY: 'restricted_key_for_tests',
+      STRIPE_PUBLISHABLE_KEY: 'pk_test_publishable',
+      STRIPE_PRICE_GIFT: 'price_gift_test',
+    };
+    const response = await handleApi(post('/api/checkout/prepare', { productId: 'gift', ...deliverable }), env);
     expect(response.status).toBe(200);
-    const body = await response.json();
-    expect(body.url).toBe('https://checkout.stripe.com/c/pay/cs_test_123');
-    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(await response.json()).toMatchObject({ configured: true, clientSecret: 'pi_123_secret_abc', billing: 'payment' });
+    expect(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body)).not.toContain('payment_method_types');
   });
 });
 

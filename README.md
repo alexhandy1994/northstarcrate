@@ -1,6 +1,6 @@
 # Northstar Crate
 
-Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The first crates ship in January 2027. Payments go through Stripe Checkout. The site is a static Astro build with Cloudflare Pages Functions for checkout, email signup, contact messages, and Stripe webhooks.
+Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The first crates ship in January 2027. Payments are taken on this site with Stripe’s Payment Element and Address Element. Gifts create a PaymentIntent. The monthly box creates a Subscription. The site is a static Astro build with Cloudflare Pages Functions for checkout, email signup, contact messages, and Stripe webhooks.
 
 Until Stripe keys and a KV binding are set, checkout buttons explain that checkout isn’t configured, and form submissions are accepted but not stored.
 
@@ -53,16 +53,23 @@ Maker art lives in `public/images/makers/`. Each file says `PLACEHOLDER — REPL
 
 | Route | Purpose |
 | --- | --- |
-| `POST /api/checkout` | Creates a Stripe Checkout Session |
-| `GET /api/session` | Reads a finished session for the success page |
+| `GET /api/config` | Tells the page whether Stripe is configured and returns the publishable key |
+| `POST /api/shipping` | Rejects Alaska, Hawaii, Puerto Rico, territories, and APO, FPO, or DPO addresses |
+| `POST /api/checkout/prepare` | Creates a PaymentIntent (gifts) or an incomplete Subscription (monthly box) |
+| `GET /api/payment-status` | Reads a PaymentIntent for the success page |
+| `GET /api/session` | Reads an older hosted Checkout Session, if one still exists |
 | `POST /api/portal` | Opens the Stripe Customer Portal for a monthly subscription |
 | `POST /api/webhook` | Verifies Stripe signatures and stores a fulfillment record |
 | `POST /api/subscribe` | Saves an email signup |
 | `POST /api/contact` | Saves a contact message |
 
-Monthly checkout uses `mode=subscription`. Gifts use `mode=payment`. The browser never sees the API key. Card numbers stay on Stripe’s hosted page.
+Checkout stays on northstarcrate.com. The Address Element collects the shipping address. The Payment Element collects the card and, when the browser and Stripe allow it, Apple Pay and Google Pay. Card numbers go to Stripe in the browser. They are not posted to the Pages Function.
 
-Demo mode is any request where `STRIPE_SECRET_KEY` or that product’s Price ID is missing. The button shows a notice and no session is created. Signups and contact messages return a clear “not saved” message when `NORTHSTAR_KV` is missing. The webhook returns HTTP 500 in that case so Stripe retries after you bind KV. Don’t ship real orders until the webhook is storing events.
+A gift calls `payment_intents` with the amount from `src/config/products.ts`. The monthly box creates a Customer and a Subscription with `payment_behavior=default_incomplete`, then confirms the invoice’s PaymentIntent in the browser. Dynamic payment methods are left on, so `payment_method_types` is never sent.
+
+Demo mode is any request where the restricted key, publishable key, or that product’s Price ID is missing. The checkout steps still run. The payment step says checkout isn’t configured, and finishing it opens a preview confirmation. No PaymentIntent is created. Signups and contact messages return a clear “not saved” message when `NORTHSTAR_KV` is missing. The webhook returns HTTP 500 in that case so Stripe retries after you bind KV. Don’t ship real orders until the webhook is storing events.
+
+Fulfillment for a gift is `payment_intent.succeeded`. The first monthly charge is that same event. Later months are `invoice.paid` when `billing_reason` is not `subscription_create`, so the first box is not recorded twice. The street address is stored on the PaymentIntent record because that is what you ship to.
 
 Fulfillment is recorded only when `payment_status` is not `unpaid`. `checkout.session.completed` can arrive before a delayed payment method actually pays; those stay unfulfilled until `checkout.session.async_payment_succeeded`. The street address is left in Stripe. KV stores city, state, postal code, and name.
 
@@ -125,18 +132,20 @@ Copy each Price ID (`price_...`). If you later raise the monthly box to $65 or $
 
 Create a restricted key (it starts with `rk_`) instead of a secret key (`sk_`). Give it only:
 
-- Checkout Sessions: Write
+- PaymentIntents: Write
 - Customers: Write
+- Subscriptions: Write
 - Prices: Read
 - Products: Read
-- Subscriptions: Write
 - Billing portal sessions: Write
+- Checkout Sessions: Read, only if you still look up an older hosted session
 
 If a call returns 403, add only the permission named in that error. Use a sandbox key on Preview and a live key on Production. Store it as an encrypted environment variable, not in git. In the Pages project go to **Settings → Environment variables** and add:
 
 | Name | Value |
 | --- | --- |
 | `STRIPE_SECRET_KEY` | The restricted key. The variable name is historical; put the `rk_` key here. |
+| `STRIPE_PUBLISHABLE_KEY` | The publishable key (`pk_`). The checkout page receives it from `/api/config`. It is safe in the browser. Do not put the restricted key in this variable. |
 | `STRIPE_PRICE_MONTHLY` | Monthly Price ID |
 | `STRIPE_PRICE_GIFT` | Gift crate Price ID |
 | `STRIPE_PRICE_GIFT_3` | 3-month Price ID |
@@ -146,7 +155,9 @@ If a call returns 403, add only the permission named in that error. Use a sandbo
 
 Set them for Production and, with sandbox values, for Preview. Never put a live key on Preview.
 
-Checkout collects a U.S. shipping address, a billing address, and a phone number. Stripe Checkout can’t limit the address to the lower 48, only to the country. Alaska and Hawaii can still be entered. Don’t ship those, and write the customer. The submit button tells them the card is charged today and the first crate ships in January 2027.
+Checkout collects the address with the Address Element and rejects it on our server before a PaymentIntent or Subscription is created. Declined places: Alaska, Hawaii, Puerto Rico, U.S. territories, military mail states (AA, AE, AP), and any city or street that starts with APO, FPO, or DPO. A matching ZIP code is declined even if the state looks fine. The buyer is charged today. The first crate ships in January 2027.
+
+Apple Pay and Google Pay appear inside the Payment Element when Stripe has the domain registered and the browser supports the wallet. In the Stripe Dashboard, open **Settings → Payment methods → Payment method domains** and add `northstarcrate.com` (and any `pages.dev` preview host you use). Localhost usually will not show the wallet buttons. Register the live domain before you expect them.
 
 Promotion codes are enabled. Create codes in the Dashboard when you want them; no code change is required.
 
@@ -161,6 +172,8 @@ Fulfillment does not happen on the success page. A customer can pay and never la
 1. Developers → Webhooks → Add endpoint.
 2. Endpoint URL: `https://northstarcrate.com/api/webhook`
 3. Select these events:
+   - `payment_intent.succeeded`
+   - `payment_intent.payment_failed`
    - `checkout.session.completed`
    - `checkout.session.async_payment_succeeded`
    - `checkout.session.async_payment_failed`
@@ -184,7 +197,7 @@ This project does not turn on Stripe Tax. Food and drink tax rules vary, and Str
 
 ### Cards to try in a sandbox
 
-Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. Confirm a monthly session says “Subscribe,” a gift says “Pay,” the success page shows the product, and a KV `order:` key appears after the webhook. Then repeat once with the live restricted key and a real card you can refund.
+Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. Walk a gift and the monthly box through summary, contact, a Minneapolis address, and the Payment Element. The success page should name the product. A declined Alaska address should stop on the shipping step and must not create a PaymentIntent. After a paid test, a KV `order:` key appears from `payment_intent.succeeded`. Then repeat once with the live restricted key and a real card you can refund.
 
 ### Launch checklist
 
@@ -196,7 +209,8 @@ Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. 
 - Placeholder maker photos are replaced, or you’re comfortable launching with the badges.
 - A lawyer has replaced the privacy and terms placeholders.
 - `northstarcrate.com` is the Pages custom domain and `www` redirects to it.
-- You know Alaska and Hawaii orders have to be caught by hand.
+- A test Alaska address is declined on the shipping step and does not create a PaymentIntent.
+- `northstarcrate.com` is registered as a Stripe payment-method domain if you want Apple Pay.
 - Stripe Tax is either fully registered or left off.
 
 ## Project map

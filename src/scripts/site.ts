@@ -194,10 +194,24 @@ async function setupSuccess(): Promise<void> {
   root.dataset.bound = '1';
   const status = root.querySelector<HTMLElement>('[data-success-status]');
   const portal = root.querySelector<HTMLButtonElement>('[data-portal]');
-  const sessionId = new URLSearchParams(location.search).get('session_id') || '';
-  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId) || !status) return;
+  const params = new URLSearchParams(location.search);
+  if (!status) return;
+  if (params.get('demo') === '1') {
+    status.textContent =
+      'This is a preview. No payment was started, and no card was charged. Add Stripe keys when you want to take a real preorder. First crates ship in January 2027.';
+    return;
+  }
+  const paymentIntentId = params.get('payment_intent') || '';
+  const sessionId = params.get('session_id') || '';
+  const statusUrl = /^pi_[A-Za-z0-9_]+$/.test(paymentIntentId)
+    ? `/api/payment-status?payment_intent=${encodeURIComponent(paymentIntentId)}`
+    : /^cs_[A-Za-z0-9_]+$/.test(sessionId)
+      ? `/api/session?session_id=${encodeURIComponent(sessionId)}`
+      : '';
+  if (!statusUrl) return;
+  if (portal) portal.dataset.paymentIntentId = paymentIntentId;
   try {
-    const response = await fetch(`/api/session?session_id=${encodeURIComponent(sessionId)}`, {
+    const response = await fetch(statusUrl, {
       headers: { accept: 'application/json' },
     });
     const data = (await response.json()) as {
@@ -211,7 +225,7 @@ async function setupSuccess(): Promise<void> {
       status.textContent = data.message || status.textContent;
       return;
     }
-    if (data.paymentStatus === 'paid' || data.paymentStatus === 'no_payment_required') {
+    if (data.paymentStatus === 'paid' || data.paymentStatus === 'succeeded' || data.paymentStatus === 'no_payment_required') {
       const name = data.productName ? ` for the ${data.productName}` : '';
       status.textContent = `Payment received${name}. A Stripe receipt is on its way. The first crate ships in January 2027.`;
       if (portal && data.canManageBilling) portal.hidden = false;
@@ -227,14 +241,17 @@ async function setupSuccess(): Promise<void> {
 }
 
 async function openPortal(button: HTMLButtonElement): Promise<void> {
-  const sessionId = new URLSearchParams(location.search).get('session_id') || '';
+  const params = new URLSearchParams(location.search);
   const status = document.querySelector('[data-success-status]');
   button.disabled = true;
   try {
     const response = await fetch('/api/portal', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sessionId }),
+      body: JSON.stringify({
+        sessionId: params.get('session_id') || '',
+        paymentIntentId: params.get('payment_intent') || button.dataset.paymentIntentId || '',
+      }),
     });
     const data = (await response.json()) as { url?: string; message?: string };
     if (typeof data.url === 'string' && isStripeUrl(data.url)) {
