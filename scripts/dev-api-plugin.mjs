@@ -10,6 +10,10 @@ const KEYS = [
   'STRIPE_PRICE_GIFT',
   'STRIPE_PRICE_GIFT_3',
   'STRIPE_PRICE_GIFT_6',
+  'ADMIN_PASSWORD',
+  'ADMIN_SESSION_SECRET',
+  'CF_ACCESS_TEAM_DOMAIN',
+  'CF_ACCESS_AUD',
 ];
 
 function loadEnv() {
@@ -53,22 +57,30 @@ async function toRequest(req) {
 }
 
 export function northstarDevApi() {
-  const entry = path.resolve('src/server/api.ts');
+  const apiEntry = path.resolve('src/server/api.ts');
+  const adminEntry = path.resolve('src/server/admin/handle.ts');
   return {
     name: 'northstar-dev-api',
     enforce: 'pre',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url || '').split('?')[0];
-        if (!pathname.startsWith('/api/')) return next();
+        if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin')) return next();
         try {
-          const mod = await server.ssrLoadModule(entry);
-          const response = await mod.handleApi(await toRequest(req), loadEnv());
+          const request = await toRequest(req);
+          const mod = await server.ssrLoadModule(pathname.startsWith('/admin') ? adminEntry : apiEntry);
+          const response = pathname.startsWith('/admin')
+            ? await mod.handleAdmin(request, loadEnv())
+            : await mod.handleApi(request, loadEnv());
           res.statusCode = response.status;
+          const cookies = typeof response.headers.getSetCookie === 'function' ? response.headers.getSetCookie() : [];
           response.headers.forEach((value, key) => {
-            if (key.toLowerCase() === 'transfer-encoding') return;
+            if (key.toLowerCase() === 'transfer-encoding' || key.toLowerCase() === 'set-cookie') return;
             res.setHeader(key, value);
           });
+          if (cookies.length) {
+            for (const cookie of cookies) res.appendHeader('set-cookie', cookie);
+          }
           res.end(Buffer.from(await response.arrayBuffer()));
         } catch (error) {
           console.error('dev_api_error', error instanceof Error ? error.message : error);

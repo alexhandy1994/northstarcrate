@@ -36,7 +36,7 @@ export function wantsHtml(request: Request): boolean {
 export function sameOrigin(request: Request): boolean {
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
-  if (origin) return origin === url.origin;
+  if (origin && origin !== 'null') return origin === url.origin;
   const fetchSite = request.headers.get('sec-fetch-site');
   return fetchSite === 'same-origin' || fetchSite === 'same-site' || fetchSite === 'none' || fetchSite === null;
 }

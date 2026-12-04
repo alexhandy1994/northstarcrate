@@ -2,6 +2,8 @@
 # Use a sandbox restricted key (rk_ prefix), not a live secret key.
 STRIPE_SECRET_KEY=
 STRIPE_PUBLISHABLE_KEY=
+# Required to open /admin locally. Use a long random string. Do not commit .dev.vars.
+ADMIN_PASSWORD=
 STRIPE_WEBHOOK_SECRET=
 STRIPE_PRICE_MONTHLY=
 STRIPE_PRICE_GIFT=

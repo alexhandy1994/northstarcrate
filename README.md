@@ -213,6 +213,27 @@ Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. 
 - `northstarcrate.com` is registered as a Stripe payment-method domain if you want Apple Pay.
 - Stripe Tax is either fully registered or left off.
 
+## Admin
+
+`/admin` is the operating desk: orders, a monthly packing list, customers, subscriptions, gifts, and email signups. It is not a public page.
+
+Open it only after one of these locks is in place. If neither is set, `/admin` returns a lock page and no order data.
+
+**Password.** Set `ADMIN_PASSWORD` to a long random string (20+ characters) in the Pages environment variables, encrypted. Optionally set `ADMIN_SESSION_SECRET` to a second random string used to sign the session cookie. The cookie is `HttpOnly`, `SameSite=Strict`, and `Secure` on HTTPS. It lasts 12 hours. Login attempts are limited to 8 failures per IP per 15 minutes. Log out from the header when you are done.
+
+**Cloudflare Access (preferred in production).** In Zero Trust, create a self-hosted Access application for `northstarcrate.com` with the path `/admin`. Require your team identity. Then set `CF_ACCESS_TEAM_DOMAIN` (the host, like `your-team.cloudflareaccess.com`) and `CF_ACCESS_AUD` (the application audience tag). The function checks the Access JWT and refuses the request when it is missing or invalid. You can require the password as well by setting `ADMIN_PASSWORD`.
+
+Without D1, the desk shows a labeled demo dataset so you can click through filters, tracking, notes, and CSV export. Those rows are not real customers. With D1 bound as `DB`, the Stripe webhook writes paid PaymentIntents and subscription updates into the database, and the demo banner goes away.
+
+```bash
+npx wrangler d1 create northstar-crate
+npx wrangler d1 execute northstar-crate --remote --file=migrations/0001_admin.sql
+```
+
+In the Pages project, add a D1 binding named `DB`. Redeploy after the binding exists.
+
+The packing CSV uses Pirate Ship’s spreadsheet columns (name, address, city, state, ZIP, country, email, phone, weight, dimensions, reference). Weight and box size are placeholders (48 oz, 14×10×8 in). Change them in `src/server/admin/csv.ts` if your mailer box is different. Only active subscribers with a new or packed box for the cycle are included. The first cycle is January 2027.
+
 ## Project map
 
 ```

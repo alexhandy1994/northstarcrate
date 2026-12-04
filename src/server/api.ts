@@ -24,6 +24,7 @@ import {
   retrievePaymentIntent,
   verifyStripeSignature,
 } from './stripe';
+import { ingestSignup, ingestStripePayment, ingestStripeSubscription } from './admin/store';
 import { nonempty, type KvLike, type NorthstarEnv } from './types';
 
 export const NOT_CONFIGURED_MESSAGE =
@@ -154,6 +155,7 @@ export async function handleSubscribe(request: Request, env: NorthstarEnv): Prom
     );
     stored = true;
   }
+  await ingestSignup(env, email, source);
   return reply(html, stored, stored ? STORED_SIGNUP : UNSAVED_SIGNUP, stored ? 'stored' : 'not_stored', back, 'Back to the site');
 }
 
@@ -337,6 +339,13 @@ export async function handleWebhook(request: Request, env: NorthstarEnv): Promis
   if (!/^evt_[A-Za-z0-9_]+$/.test(eventId) || !eventType) {
     return json({ ok: false, code: 'invalid', message: 'Invalid event.' }, 400);
   }
+  const dataObject = record.data;
+  const stripeObject =
+    dataObject && typeof dataObject === 'object' && 'object' in dataObject && dataObject.object && typeof dataObject.object === 'object'
+      ? (dataObject.object as Record<string, unknown>)
+      : {};
+  if (eventType === 'payment_intent.succeeded') await ingestStripePayment(env, stripeObject);
+  if (eventType.startsWith('customer.subscription.')) await ingestStripeSubscription(env, stripeObject);
   if (!env.NORTHSTAR_KV) {
     return json(
       {
