@@ -43,9 +43,9 @@ Edit `src/config/products.ts`. Amounts are US cents (`5500` is $55). Then create
 
 The 3-month and 6-month gifts are currently 3× and 6× the monthly price. They are separate numbers, so raising the monthly price does not silently change a gift.
 
-## Replace the placeholder photos
+## Maker logos
 
-Maker art lives in `public/images/makers/`. Each file says `PLACEHOLDER — REPLACE`, and the pages show a “Replace this photo” badge while `placeholder: true` in `src/data/makers.ts`. Swap in a photo, update `image` and `imageAlt`, and set `placeholder` to `false`. The marquee uses the maker names as stand-in wordmarks, not their logos. Drop logo files in later if the makers send them.
+Logo files live in `public/images/makers/`. Paths and alt text are in `src/data/makers.ts`. Set `placeholder` back to `true` only if you swap in a temporary image that should show the “Replace this photo” badge.
 
 `public/og.svg` is the source for the social image. `public/og.png` is what Open Graph tags use.
 
@@ -209,7 +209,7 @@ Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. 
 - `NORTHSTAR_KV` is bound in Production, and a test signup shows up in KV.
 - Signed sandbox events return 200, D1 contains the expected orders, and private admin access works. Confirm the charge and shipment calendar, prepaid gift tracking, and the refund-to-packing procedure before accepting orders.
 - On-site email sign-in, cancellation, and card updates have been verified in the sandbox.
-- Placeholder maker photos are replaced, or you’re comfortable launching with the badges.
+- Maker logos in `public/images/makers/` are the ones you want to launch with.
 - A lawyer has replaced the privacy and terms placeholders.
 - `northstarcrate.com` is the Pages custom domain and `www` redirects to it.
 - A test Alaska address is declined on the shipping step and does not create a PaymentIntent.
@@ -245,7 +245,7 @@ src/config/products.ts     prices
 src/pages/                 the site
 functions/api/[[path]].ts  Cloudflare Pages Function entry
 src/server/                checkout, webhook, signup
-public/                    favicon, social image, maker placeholders
+public/                    favicon, social image, maker logos
 ```
 
 Company email: hello@northstarcrate.com.
