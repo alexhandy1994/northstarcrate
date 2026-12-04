@@ -58,7 +58,7 @@ async function signIn(env: NorthstarEnv, request: Request, email: string): Promi
     });
     if (response.ok) return accepted();
     console.error('billing_signin_delivery_status', response.status);
-  } catch { console.error('billing_signin_delivery_network_error'); }
+  } catch (error) { console.error('billing_signin_delivery_network_error', error instanceof Error ? error.message.replace(/re_[A-Za-z0-9_-]+/g, '[redacted]') : 'unknown'); }
   await db.prepare('DELETE FROM billing_tokens WHERE digest=?').bind(hashed).run();
   console.error('billing_signin_delivery_failed');
   return accepted();
