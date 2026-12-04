@@ -43,9 +43,9 @@ Edit `src/config/products.ts`. Amounts are US cents (`5500` is $55). Then create
 
 The 3-month and 6-month gifts are currently 3× and 6× the monthly price. They are separate numbers, so raising the monthly price does not silently change a gift.
 
-## Replace the placeholder photos
+## Maker logos
 
-Maker art lives in `public/images/makers/`. Each file says `PLACEHOLDER — REPLACE`, and the pages show a “Replace this photo” badge while `placeholder: true` in `src/data/makers.ts`. Swap in a photo, update `image` and `imageAlt`, and set `placeholder` to `false`. The marquee uses the maker names as stand-in wordmarks, not their logos. Drop logo files in later if the makers send them.
+Logo files live in `public/images/makers/`. Paths and alt text are in `src/data/makers.ts`. Set `placeholder` back to `true` only if you swap in a temporary image that should show the “Replace this photo” badge.
 
 `public/og.svg` is the source for the social image. `public/og.png` is what Open Graph tags use.
 
