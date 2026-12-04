@@ -1,0 +1,20 @@
+---
+import type { Maker } from '../data/makers';
+interface Props {
+  maker: Maker;
+}
+const { maker } = Astro.props;
+---
+
+<a class="maker-card" href={`/makers#${maker.slug}`}>
+  <div class:list={['maker-photo', `hue-${maker.slug}`]}>
+    <img src={maker.image} alt={maker.imageAlt} width="800" height="600" loading="lazy" />
+    {maker.placeholder && <span class="placeholder-flag">Replace this photo</span>}
+  </div>
+  <div class="maker-body">
+    <p class="kicker">{maker.category}</p>
+    <h3>{maker.name}</h3>
+    <p class="place">{maker.place}</p>
+    <p>{maker.summary}</p>
+  </div>
+</a>

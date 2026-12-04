@@ -1,0 +1,26 @@
+---
+import { checkoutLabel, type CatalogProduct } from '../config/products';
+
+interface Props {
+  product: CatalogProduct;
+  instance?: string;
+  variant?: 'primary' | 'gold' | 'ghost';
+  label?: string;
+  pending?: string;
+}
+const { product, instance = 'main', variant = 'primary', pending = 'Opening checkout…' } = Astro.props;
+const label = Astro.props.label ?? checkoutLabel(product);
+const noteId = `note-${product.id}-${instance}`;
+const variantClass = variant === 'gold' ? 'btn-gold' : variant === 'ghost' ? 'btn-ghost' : '';
+---
+
+<form class="checkout-form" data-enhance="true" data-astro-reload data-pending={pending} method="post" action="/api/checkout">
+  <input type="hidden" name="productId" value={product.id} />
+  <div class="hp" aria-hidden="true">
+    <label>Leave this field empty<input name="northstar_hp" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button class:list={['btn', variantClass]} type="submit" aria-describedby={noteId}>
+    <span>{label}</span>
+  </button>
+  <p id={noteId} class="form-note" data-form-note></p>
+</form>

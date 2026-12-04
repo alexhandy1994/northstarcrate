@@ -1,0 +1,8 @@
+---
+import Star from './Star.astro';
+interface Props {
+  text: string;
+}
+---
+
+<p class="eyebrow"><Star size={16} /><span>{Astro.props.text}</span></p>

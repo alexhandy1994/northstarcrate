@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+---
+
+<Base title="Page not found" description="That Northstar Crate page isn’t here." noindex>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="404" />
+      <h1>That page isn’t on the map</h1>
+      <p class="lede">The link might be old, or the crate took a wrong turn. The shop is still right where we left it.</p>
+      <p>
+        <a class="btn" href="/">Go home</a>
+        <a class="btn btn-ghost" href="/shop">See the shop</a>
+      </p>
+    </div>
+  </section>
+</Base>

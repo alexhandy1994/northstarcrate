@@ -1,0 +1,37 @@
+---
+import { site } from '../config/site';
+const year = 2026;
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h2>{site.name}</h2>
+      <p>
+        {site.legalName} · {site.city}, {site.region}. Minnesota-made snacks and non-alcoholic drinks, shipped to the lower 48.
+      </p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <div>
+      <h2>Explore</h2>
+      <div class="footer-links">
+        <a href="/shop">Shop</a>
+        <a href="/makers">Makers</a>
+        <a href="/faq">FAQ</a>
+        <a href="/shipping">Shipping & returns</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h2>The fine print</h2>
+      <div class="footer-links">
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/#signup">Email signup</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {site.legalName}. First crates ship {site.shipStart}.</p>
+  </div>
+</footer>
