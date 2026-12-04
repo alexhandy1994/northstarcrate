@@ -57,7 +57,8 @@ async function signIn(env: NorthstarEnv, request: Request, email: string): Promi
       signal: AbortSignal.timeout(8000),
     });
     if (response.ok) return accepted();
-  } catch { /* Remove unused credentials when mail fails. */ }
+    console.error('billing_signin_delivery_status', response.status);
+  } catch { console.error('billing_signin_delivery_network_error'); }
   await db.prepare('DELETE FROM billing_tokens WHERE digest=?').bind(hashed).run();
   console.error('billing_signin_delivery_failed');
   return accepted();
