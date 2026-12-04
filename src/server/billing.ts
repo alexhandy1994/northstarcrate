@@ -144,7 +144,7 @@ export async function handleBilling(request: Request, env: NorthstarEnv, action:
   }
   if (action === 'card-start') {
     const result = await stripeRequest(env, 'setup_intents', { method: 'POST', body: encodeForm([
-      ['customer', row.customer_id], ['usage','off_session'], ['payment_method_types[0]','card'],
+      ['customer', row.customer_id], ['usage','off_session'],
       ['metadata[northstar_subscription]',row.id],
     ]) });
     const secret = str(result.json.client_secret);
