@@ -12,3 +12,20 @@ export function billingConfigured(env: NorthstarEnv): boolean {
     return false;
   }
 }
+
+/** Apex and www are the same site. The sign-in link still uses BILLING_ORIGIN. */
+export function billingSite(value: string, billingOrigin: string): boolean {
+  let actual: URL;
+  let allowed: URL;
+  try {
+    actual = new URL(value);
+    allowed = new URL(billingOrigin);
+  } catch {
+    return false;
+  }
+  if (actual.protocol !== 'https:' || allowed.protocol !== 'https:' || allowed.origin !== billingOrigin) return false;
+  const hosts = new Set([allowed.host]);
+  if (allowed.host.startsWith('www.')) hosts.add(allowed.host.slice(4));
+  else hosts.add(`www.${allowed.host}`);
+  return hosts.has(actual.host);
+}

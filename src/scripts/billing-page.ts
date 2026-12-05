@@ -121,10 +121,16 @@ function start() {
   login.addEventListener('submit', (event) => {
     event.preventDefault();
     const submit = login.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = submit.textContent;
+    submit.textContent = 'Sending…';
     void busy(submit, async () => {
-      const email = String(new FormData(login).get('email') || '');
-      const { payload } = await billingApi('request-link', { email });
-      tell(payload.message || 'Please try again.');
+      try {
+        const email = String(new FormData(login).get('email') || '');
+        const { payload } = await billingApi('request-link', { email });
+        tell(payload.message || 'Please try again.');
+      } finally {
+        submit.textContent = label;
+      }
     });
   });
   verify.addEventListener('click', () => void busy(verify, async () => {

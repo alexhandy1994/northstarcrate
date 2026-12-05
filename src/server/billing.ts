@@ -1,4 +1,4 @@
-import { billingConfigured } from './billing-config';
+import { billingConfigured, billingSite } from './billing-config';
 import { isEmail, json, readFields } from './http';
 import { encodeForm, publishableKey, stripeRequest } from './stripe';
 import { nonempty, type NorthstarEnv } from './types';
@@ -101,12 +101,13 @@ function view(item: Record<string, unknown>, id: string) {
 }
 
 export async function handleBilling(request: Request, env: NorthstarEnv, action: string): Promise<Response> {
-  if (new URL(request.url).origin !== nonempty(env.BILLING_ORIGIN) || !billingConfigured(env) || !nonempty(env.STRIPE_SECRET_KEY)) {
+  const configured = nonempty(env.BILLING_ORIGIN);
+  if (!configured || !billingConfigured(env) || !nonempty(env.STRIPE_SECRET_KEY) || !billingSite(request.url, configured)) {
     return note('Online billing is not available here yet. Contact hello@northstarcrate.com.', 503);
   }
   const method = action === 'account' ? 'GET' : 'POST';
   if (request.method !== method) return note('Method not allowed.', 405);
-  if (method === 'POST' && request.headers.get('origin') !== env.BILLING_ORIGIN) return note('Open billing on the Northstar Crate site.', 403);
+  if (method === 'POST' && !billingSite(request.headers.get('origin') || '', configured)) return note('Open billing on the Northstar Crate site.', 403);
   const fields = method === 'POST' ? await readFields(request, 4096) : {};
   if (fields instanceof Response) return fields;
   if (action === 'request-link') return signIn(env, request, (fields.email || '').trim().toLowerCase());

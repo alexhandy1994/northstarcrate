@@ -54,7 +54,7 @@ function setup() {
   };
   const env: NorthstarEnv = { DB: db, STRIPE_SECRET_KEY: 'fixture', STRIPE_PUBLISHABLE_KEY: 'pk_test_fixture',
     BILLING_ORIGIN: origin, BILLING_EMAIL_FROM: 'billing@example.com', BILLING_EMAIL_API_KEY: 'fixture' };
-  const request = (action: string, body?: object, cookie?: string, from = origin) => handleApi(new Request(origin + '/api/billing/' + action, {
+  const request = (action: string, body?: object, cookie?: string, from = origin, at = origin) => handleApi(new Request(at + '/api/billing/' + action, {
     method: body ? 'POST' : 'GET', headers: { origin: from, ...(cookie ? { cookie } : {}), 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   }), env);
@@ -82,6 +82,14 @@ describe('Northstar Crate on-site billing', () => {
     expect(await account.json()).toMatchObject({ plans: [{ id: 'sub_own', status: 'active' }] });
     expect((await fixture.request('logout', {}, cookie)).status).toBe(200);
     expect((await fixture.request('account', undefined, cookie)).status).toBe(401);
+  });
+
+  it('sends a sign-in link from www when billing is configured on the apex', async () => {
+    const fixture = setup();
+    const www = 'https://www.northstar.example';
+    expect((await fixture.request('request-link', { email: checkoutEmail }, undefined, www, www)).status).toBe(200);
+    expect(fixture.link).not.toBe('');
+    expect((await fixture.request('request-link', { email: checkoutEmail }, undefined, 'https://shop.northstar.example', 'https://shop.northstar.example')).status).toBe(503);
   });
 
   it('schedules cancellation only for the signed-in subscriber and from this site', async () => {

@@ -95,7 +95,7 @@ Cloudflare’s newer Astro adapter targets Workers. This repo stays on Pages on 
 
 1. Add `northstarcrate.com` to this Cloudflare account if it isn’t already (domain registration or a nameserver change).
 2. Open the Pages project → **Custom domains** → set up `northstarcrate.com`.
-3. Add `www.northstarcrate.com` and redirect it to the apex. Pages will provision the certificate.
+3. Add `www.northstarcrate.com`. `public/_redirects` sends it to `https://northstarcrate.com`. Pages will provision the certificate. Billing sign-in accepts both hosts, and the email link always opens the apex.
 4. Wait until the domain shows as active before you create the live Stripe webhook. Preview URLs (`*.pages.dev`) are fine for sandbox payments.
 
 ### KV for signups, messages, and orders
