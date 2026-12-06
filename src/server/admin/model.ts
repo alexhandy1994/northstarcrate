@@ -1,5 +1,5 @@
 export type OrderStatus = 'new' | 'packed' | 'shipped' | 'delivered' | 'issue';
-export type OrderKind = 'monthly' | 'gift' | 'gift-3' | 'gift-6';
+export type OrderKind = 'monthly' | 'gift' | 'gift-premium' | 'gift-3' | 'gift-6';
 export type SubStatus = 'active' | 'canceled' | 'past_due';
 
 export interface Customer {
@@ -79,6 +79,7 @@ export function trackingUrl(carrier: string, trackingNumber: string): string {
 export function kindLabel(kind: OrderKind): string {
   if (kind === 'monthly') return 'Monthly box';
   if (kind === 'gift') return 'Gift crate';
+  if (kind === 'gift-premium') return 'Premium gift crate';
   if (kind === 'gift-3') return '3-month gift';
   return '6-month gift';
 }

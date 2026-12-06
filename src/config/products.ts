@@ -15,6 +15,7 @@ export type BillingMode = 'subscription' | 'payment';
 export type PriceEnv =
   | 'STRIPE_PRICE_MONTHLY'
   | 'STRIPE_PRICE_GIFT'
+  | 'STRIPE_PRICE_GIFT_PREMIUM'
   | 'STRIPE_PRICE_GIFT_3'
   | 'STRIPE_PRICE_GIFT_6';
 
@@ -58,6 +59,21 @@ export const products = [
       'Shipping included in the lower 48',
       'Ships starting January 2027',
       'Does not renew',
+    ],
+  },
+  {
+    id: 'gift-premium',
+    name: 'Premium Gift Crate',
+    summary: 'The gift crate, plus tea, two meat sticks, and marshmallows to go with the cocoa.',
+    amountCents: 9900,
+    billing: 'payment',
+    priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
+    shippingIncluded: true,
+    highlights: [
+      'The regular gift crate',
+      'Tea and two meat sticks',
+      'Marshmallows to go with the cocoa',
+      'One shipment · does not renew',
     ],
   },
   {
@@ -113,6 +129,7 @@ export function checkoutLabel(product: CatalogProduct): string {
   const price = formatPrice(product.amountCents);
   if (product.id === 'monthly') return `Preorder · ${price}/month`;
   if (product.id === 'gift') return `Send a crate · ${price}`;
+  if (product.id === 'gift-premium') return `Premium crate · ${price}`;
   if (product.id === 'gift-3') return `Give 3 months · ${price}`;
   return `Give 6 months · ${price}`;
 }

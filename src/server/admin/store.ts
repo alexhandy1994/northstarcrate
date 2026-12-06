@@ -267,7 +267,7 @@ export async function ingestStripePayment(env: NorthstarEnv, object: Record<stri
   const email = typeof object.receipt_email === 'string' ? object.receipt_email : '';
   const metadata = object.metadata && typeof object.metadata === 'object' ? (object.metadata as Record<string, unknown>) : {};
   const productId = typeof metadata.product_id === 'string' ? metadata.product_id : '';
-  if (productId !== 'gift' && productId !== 'gift-3' && productId !== 'gift-6') return;
+  if (productId !== 'gift' && productId !== 'gift-premium' && productId !== 'gift-3' && productId !== 'gift-6') return;
   const kind = productId;
   const shipping = object.shipping && typeof object.shipping === 'object' ? (object.shipping as Record<string, unknown>) : {};
   const address = shipping.address && typeof shipping.address === 'object' ? (shipping.address as Record<string, unknown>) : {};

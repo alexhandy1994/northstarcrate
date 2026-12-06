@@ -49,7 +49,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'When am I charged?',
     answer:
-      'You pay at checkout. The monthly box bills today and then each month until you cancel. Each charge covers one crate. The gift crate and the 3-month and 6-month gifts are a single charge.',
+      'You pay at checkout. The monthly box bills today and then each month until you cancel. Each charge covers one crate. The gift crate, the premium gift crate, and the 3-month and 6-month gifts are a single charge.',
   },
   {
     id: 'cancel',
@@ -83,7 +83,7 @@ export const faq: readonly FaqItem[] = [
     group: 'Gifts',
     question: 'Do gift crates renew?',
     answer:
-      'No. The gift crate, the 3-month gift, and the 6-month gift are one-time payments. They don’t start a subscription.',
+      'No. The gift crate, the premium gift crate, the 3-month gift, and the 6-month gift are one-time payments. They don’t start a subscription.',
   },
   {
     id: 'gift-address',

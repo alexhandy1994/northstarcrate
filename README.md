@@ -38,6 +38,7 @@ Edit `src/config/products.ts`. Amounts are US cents (`5500` is $55). Then create
 | --- | --- | --- |
 | Monthly Box (subscription) | $55 / month | `STRIPE_PRICE_MONTHLY` |
 | Gift Crate (one-time) | $79 | `STRIPE_PRICE_GIFT` |
+| Premium Gift Crate (one-time) | $99 | `STRIPE_PRICE_GIFT_PREMIUM` |
 | 3-month prepaid gift | $165 | `STRIPE_PRICE_GIFT_3` |
 | 6-month prepaid gift | $330 | `STRIPE_PRICE_GIFT_6` |
 
@@ -122,8 +123,9 @@ Create **one Product per offering**. Don’t put the gifts and the subscription 
 
 1. **Northstar Crate Monthly Box** — recurring Price, $55 USD, billed every month.
 2. **Northstar Crate Gift Crate** — one-time Price, $79 USD.
-3. **Northstar Crate 3-Month Gift** — one-time Price, $165 USD.
-4. **Northstar Crate 6-Month Gift** — one-time Price, $330 USD.
+3. **Northstar Crate Premium Gift Crate** — one-time Price, $99 USD. The gift crate, plus tea, two meat sticks, and marshmallows to go with the cocoa.
+4. **Northstar Crate 3-Month Gift** — one-time Price, $165 USD.
+5. **Northstar Crate 6-Month Gift** — one-time Price, $330 USD.
 
 Copy each Price ID (`price_...`). If you later raise the monthly box to $65 or $79, add a new recurring Price and update `STRIPE_PRICE_MONTHLY` and `amountCents`. Leave the old Price in place so current subscribers are not moved by accident.
 
@@ -144,6 +146,7 @@ If a call returns 403, add only the permission named in that error. Use a sandbo
 | `STRIPE_PUBLISHABLE_KEY` | The publishable key (`pk_`). The checkout page receives it from `/api/config`. It is safe in the browser. Do not put the restricted key in this variable. |
 | `STRIPE_PRICE_MONTHLY` | Monthly Price ID |
 | `STRIPE_PRICE_GIFT` | Gift crate Price ID (configuration gate; embedded charge amount comes from the catalog) |
+| `STRIPE_PRICE_GIFT_PREMIUM` | Premium gift crate Price ID (configuration gate; amount comes from the catalog) |
 | `STRIPE_PRICE_GIFT_3` | 3-month Price ID (configuration gate; amount comes from the catalog) |
 | `STRIPE_PRICE_GIFT_6` | 6-month Price ID (configuration gate; amount comes from the catalog) |
 | `BILLING_ORIGIN` | This environment’s exact HTTPS origin, without a trailing slash (e.g. `https://northstarcrate.com`). |

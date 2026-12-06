@@ -13,6 +13,7 @@ export interface NorthstarEnv {
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_MONTHLY?: string;
   STRIPE_PRICE_GIFT?: string;
+  STRIPE_PRICE_GIFT_PREMIUM?: string;
   STRIPE_PRICE_GIFT_3?: string;
   STRIPE_PRICE_GIFT_6?: string;
   NORTHSTAR_KV?: KvLike;

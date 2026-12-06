@@ -125,7 +125,7 @@ function gift(
   status: Order['status'],
   createdOn: string,
 ): Order {
-  const amount = kind === 'gift' ? 7900 : kind === 'gift-3' ? 16500 : 33000;
+  const amount = kind === 'gift' ? 7900 : kind === 'gift-premium' ? 9900 : kind === 'gift-3' ? 16500 : 33000;
   return {
     id,
     customerId: buyer.id,

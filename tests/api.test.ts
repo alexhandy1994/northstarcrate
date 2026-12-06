@@ -60,6 +60,7 @@ describe('catalog', () => {
   it('keeps the launch prices in one place', () => {
     expect(getProduct('monthly')?.amountCents).toBe(5500);
     expect(getProduct('gift')?.amountCents).toBe(7900);
+    expect(getProduct('gift-premium')?.amountCents).toBe(9900);
     expect(getProduct('gift-3')?.amountCents).toBe(16500);
     expect(getProduct('gift-6')?.amountCents).toBe(33000);
     expect(getProduct('monthly')?.billing).toBe('subscription');

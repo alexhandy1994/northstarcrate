@@ -763,7 +763,7 @@ main { flex: 1 0 auto; }
   .maker-card:nth-child(5) { grid-column: 4 / span 2; }
 }
 @media (min-width: 1100px) {
-  .price-grid { grid-template-columns: 1.15fr 1fr 1fr 1fr; align-items: stretch; }
+  .price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
   .price-card .btn { font-size: 0.95rem; padding-inline: 0.75rem; }
 }
 

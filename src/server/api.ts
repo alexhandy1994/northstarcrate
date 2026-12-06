@@ -1,6 +1,6 @@
 import { handleBilling } from './billing';
 import { site } from '../config/site';
-import { getProduct } from '../config/products';
+import { getProduct, products } from '../config/products';
 import {
   backPath,
   cleanText,
@@ -60,10 +60,7 @@ function idempotencyKey(request: Request): string {
 export async function handleConfig(request: Request, env: NorthstarEnv): Promise<Response> {
   if (request.method !== 'GET') return methodNotAllowed('GET');
   const key = publishableKey(env);
-  const configured = !!key && ['monthly', 'gift', 'gift-3', 'gift-6'].some((id) => {
-    const product = getProduct(id);
-    return product && checkoutConfigured(env, product);
-  });
+  const configured = !!key && products.some((product) => checkoutConfigured(env, product));
   return json({ configured, publishableKey: configured ? key : null });
 }
 
