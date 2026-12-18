@@ -221,7 +221,7 @@ Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. 
 
 ## Admin
 
-`/admin` is the operating desk: orders, a monthly packing list, customers, subscriptions, gifts, and email signups. It is not a public page.
+`/admin` is the operating desk: orders, a monthly packing list, customers, subscriptions, gifts, and email signups. It is not a public page. **Edit site** (`/admin/studio`) opens the homepage and lets you change the outlined words. Save stores them in `NORTHSTAR_KV` on Cloudflare, or in `.cms-content.json` on your computer. The prices charged at checkout stay in `src/config/products.ts`.
 
 Open it only after one of these locks is in place. If neither is set, `/admin` returns a lock page and no order data.
 

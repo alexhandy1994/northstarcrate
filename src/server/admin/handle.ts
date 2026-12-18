@@ -1,4 +1,5 @@
-import { sameOrigin } from '../http';
+import { sanitizeContent, writeSiteContent } from '../cms';
+import { json, sameOrigin } from '../http';
 import type { NorthstarEnv } from '../types';
 import {
   accessAllows,
@@ -29,6 +30,7 @@ import {
   signupsPage,
   subscriptionsPage,
 } from './render';
+import { studioPage } from './studio';
 import { getStore } from './store';
 
 export async function handleAdmin(request: Request, env: NorthstarEnv): Promise<Response> {
@@ -53,6 +55,23 @@ export async function handleAdmin(request: Request, env: NorthstarEnv): Promise<
   return renderAuthed(request, env, path, url, session.csrf);
 }
 
+async function handleStudio(request: Request, env: NorthstarEnv, csrf: string): Promise<Response> {
+  if (request.method === 'GET') return studioPage(csrf);
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
+  let body: { csrf?: string; content?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ message: 'Bad request.' }, 400);
+  }
+  if (passwordConfigured(env) && body.csrf !== csrf) return new Response('Forbidden', { status: 403 });
+  const content = sanitizeContent(body.content);
+  if (!content) return json({ message: 'Those edits could not be saved.' }, 400);
+  await writeSiteContent(env, content);
+  return json({ ok: true, stored: env.NORTHSTAR_KV ? 'kv' : 'memory' });
+}
+
 async function handleLogin(request: Request, env: NorthstarEnv): Promise<Response> {
   if (!passwordConfigured(env)) return redirect('/admin');
   if (request.method === 'GET') return loginPage();
@@ -72,6 +91,7 @@ async function handleLogin(request: Request, env: NorthstarEnv): Promise<Respons
 }
 
 async function renderAuthed(request: Request, env: NorthstarEnv, path: string, url: URL, csrf: string): Promise<Response> {
+  if (path === '/admin/studio') return handleStudio(request, env, csrf);
   const store = getStore(env);
   const cycle = url.searchParams.get('cycle') || currentCycle();
   if (path === '/admin/packing.csv') {

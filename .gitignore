@@ -3,6 +3,7 @@ dist/
 .astro/
 .wrangler/
 .dev.vars
+.cms-content.json
 .env
 .env.*
 !.env.example

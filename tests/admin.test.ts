@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetRateLimits } from '../src/server/admin/auth';
 import { handleAdmin } from '../src/server/admin/handle';
+import { applySiteContent, memoryContent } from '../src/server/cms';
 import { resetDemoStore } from '../src/server/admin/store';
 import type { NorthstarEnv } from '../src/server/types';
 
@@ -81,5 +82,30 @@ describe('admin lock', () => {
     expect(text).toContain('Maya Ellison');
     expect(text).not.toContain('Elena Vasquez');
     expect(text).not.toContain('Ben Adler');
+  });
+
+  it('opens a visual editor and saves outlined copy', async () => {
+    const login = await handleAdmin(
+      new Request(`${ORIGIN}/admin/login`, {
+        method: 'POST',
+        headers: { origin: ORIGIN, 'content-type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': '203.0.113.40' },
+        body: new URLSearchParams({ password: PASSWORD }),
+      }),
+      env(),
+    );
+    const cookie = (login.headers.get('set-cookie') || '').split(';')[0];
+    const studio = await handleAdmin(new Request(`${ORIGIN}/admin/studio`, { headers: { cookie } }), env());
+    const html = await studio.text();
+    const csrf = JSON.parse(/const csrf = (".*?");/.exec(html)?.[1] || '""');
+    const saved = await handleAdmin(
+      new Request(`${ORIGIN}/admin/studio`, {
+        method: 'POST',
+        headers: { origin: ORIGIN, cookie, 'content-type': 'application/json' },
+        body: JSON.stringify({ csrf, content: { 'hero.title': 'A new headline' } }),
+      }),
+      env(),
+    );
+    expect(saved.status).toBe(200);
+    expect(applySiteContent('<h1 data-cms="hero.title">Old</h1>', memoryContent() || {})).toContain('A new headline');
   });
 });

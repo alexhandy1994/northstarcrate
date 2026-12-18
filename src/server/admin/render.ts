@@ -12,6 +12,7 @@ const NAV = [
   ['/admin/subscriptions', 'Subscriptions'],
   ['/admin/gifts', 'Gifts'],
   ['/admin/signups', 'Signups'],
+  ['/admin/studio', 'Edit site'],
 ];
 
 export function loginPage(error = ''): Response {
