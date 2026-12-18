@@ -8,5 +8,5 @@ export const site = {
   url: 'https://northstarcrate.com',
   shipStart: 'February 2027',
   description:
-    "A box of Minnesota's best small-batch snacks, delivered monthly.",
+    'A monthly crate of small-batch Minnesota snacks and non-alcoholic drinks, for people who want that food without ordering from each maker.',
 } as const;

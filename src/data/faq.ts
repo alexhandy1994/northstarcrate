@@ -17,7 +17,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'What is Northstar Crate?',
     answer:
-      'A snack and drink box from Northstar Crate LLC in Eden Prairie, Minnesota. We pack Minnesota-made snacks and non-alcoholic drinks and ship them to you.',
+      'A monthly shipment of small-batch snacks and a non-alcoholic drink from Minnesota makers, packed by Northstar Crate LLC in Eden Prairie. It exists so you can get that food at home, or send it to someone who no longer lives in Minnesota, without ordering from each maker. A crate does not include every maker every month.',
   },
   {
     id: 'when-ship',
