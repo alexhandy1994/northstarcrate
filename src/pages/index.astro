@@ -56,13 +56,6 @@ const contents = [
         <p class="lede">
           Small-batch snacks and a non-alcoholic drink from Minnesota makers, packed in {site.city} and shipped to the lower 48.
         </p>
-        <ul class="facts">
-          <li>{formatPrice(monthly.amountCents)} a month</li>
-          <li>Shipping included</li>
-          <li>Lower 48 only</li>
-          <li>First crate {site.shipStart}</li>
-          <li>No alcohol</li>
-        </ul>
         <div class="hero-actions">
           <CheckoutForm product={monthly} />
           <a class="btn btn-ghost" href="#gifts">Send a gift</a>
@@ -72,6 +65,15 @@ const contents = [
       <div class="hero-visual">
         <img class="hero-photo" src="/images/product-mockup.jpg" alt="An open Northstar Crate box with the logo on the front and snacks packed inside." width="1152" height="864" />
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <Eyebrow text="The boxes" />
+      <h2>Shipping is in the price.</h2>
+      <p class="lede">The monthly box bills again each month. Every gift is a single charge. First crates ship {site.shipStart}.</p>
+      <Pricing />
     </div>
   </section>
 
@@ -146,15 +148,6 @@ const contents = [
       <div class="maker-grid">
         {makers.map((maker) => <MakerCard maker={maker} />)}
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="pricing">
-    <div class="wrap">
-      <Eyebrow text="Pricing" />
-      <h2>Shipping is in the price.</h2>
-      <p class="lede">The monthly box bills again each month. Every gift is a single charge.</p>
-      <Pricing />
     </div>
   </section>
 

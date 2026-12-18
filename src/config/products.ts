@@ -127,7 +127,7 @@ export function formatPrice(cents: number): string {
 
 export function checkoutLabel(product: CatalogProduct): string {
   const price = formatPrice(product.amountCents);
-  if (product.id === 'monthly') return `Preorder · ${price}/month`;
+  if (product.id === 'monthly') return 'Preorder';
   if (product.id === 'gift') return `Send a crate · ${price}`;
   if (product.id === 'gift-premium') return `Premium crate · ${price}`;
   if (product.id === 'gift-3') return `Give 3 months · ${price}`;
