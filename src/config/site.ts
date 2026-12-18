@@ -6,7 +6,7 @@ export const site = {
   regionCode: 'MN',
   email: 'hello@northstarcrate.com',
   url: 'https://northstarcrate.com',
-  shipStart: 'January 2027',
+  shipStart: 'February 2027',
   description:
     "A box of Minnesota's best small-batch snacks, delivered monthly.",
 } as const;

@@ -1,6 +1,6 @@
 # Northstar Crate
 
-Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The first crates ship in January 2027. Payments are taken on this site with Stripe’s Payment Element and Address Element. Gifts create a PaymentIntent. The monthly box creates a Subscription. The site is a static Astro build with Cloudflare Pages Functions for checkout, email signup, contact messages, and Stripe webhooks.
+Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The first crates ship in February 2027. Payments are taken on this site with Stripe’s Payment Element and Address Element. Gifts create a PaymentIntent. The monthly box creates a Subscription. The site is a static Astro build with Cloudflare Pages Functions for checkout, email signup, contact messages, and Stripe webhooks.
 
 Until Stripe keys and a KV binding are set, checkout buttons explain that checkout isn’t configured, and form submissions are accepted but not stored.
 
@@ -157,7 +157,7 @@ If a call returns 403, add only the permission named in that error. Use a sandbo
 
 Set them for Production and, with sandbox values, for Preview. Never put a live key on Preview.
 
-Checkout collects the address with the Address Element and rejects it on our server before a PaymentIntent or Subscription is created. Declined places: Alaska, Hawaii, Puerto Rico, U.S. territories, military mail states (AA, AE, AP), and any city or street that starts with APO, FPO, or DPO. A matching ZIP code is declined even if the state looks fine. The buyer is charged today. The first crate ships in January 2027.
+Checkout collects the address with the Address Element and rejects it on our server before a PaymentIntent or Subscription is created. Declined places: Alaska, Hawaii, Puerto Rico, U.S. territories, military mail states (AA, AE, AP), and any city or street that starts with APO, FPO, or DPO. A matching ZIP code is declined even if the state looks fine. The buyer is charged today. The first crate ships in February 2027.
 
 Apple Pay and Google Pay appear inside the Payment Element when Stripe has the domain registered and the browser supports the wallet. In the Stripe Dashboard, open **Settings → Payment methods → Payment method domains** and add `northstarcrate.com` (and any `pages.dev` preview host you use). Localhost usually will not show the wallet buttons. Register the live domain before you expect them.
 
@@ -239,7 +239,7 @@ npx wrangler d1 execute northstar-crate --remote --file=migrations/0002_customer
 
 In the Pages project, add a D1 binding named `DB`. Redeploy after the binding exists.
 
-The packing CSV uses Pirate Ship’s spreadsheet columns (name, address, city, state, ZIP, country, email, phone, weight, dimensions, reference). Weight and box size are placeholders (48 oz, 14×10×8 in). Change them in `src/server/admin/csv.ts` if your mailer box is different. Only active subscribers with a new or packed box for the cycle are included. The first cycle is January 2027.
+The packing CSV uses Pirate Ship’s spreadsheet columns (name, address, city, state, ZIP, country, email, phone, weight, dimensions, reference). Weight and box size are placeholders (48 oz, 14×10×8 in). Change them in `src/server/admin/csv.ts` if your mailer box is different. Only active subscribers with a new or packed box for the cycle are included. The first cycle is February 2027.
 
 ## Project map
 

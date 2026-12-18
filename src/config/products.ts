@@ -42,7 +42,7 @@ export const products = [
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
-      'First crate ships January 2027',
+      'First crate ships February 2027',
       'Skip or cancel before the next billing date',
     ],
   },
@@ -57,7 +57,7 @@ export const products = [
     highlights: [
       'A single shipment',
       'Shipping included in the lower 48',
-      'Ships starting January 2027',
+      'Ships starting February 2027',
       'Does not renew',
     ],
   },

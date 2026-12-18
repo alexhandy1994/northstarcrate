@@ -25,7 +25,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'When does the first crate ship?',
     answer:
-      'January 2027. Preorder now and your first crate goes out in that first shipping month. After that, monthly crates ship once a month.',
+      'February 2027. Preorder now and your first crate goes out in that first shipping month. After that, monthly crates ship once a month.',
   },
   {
     id: 'where',

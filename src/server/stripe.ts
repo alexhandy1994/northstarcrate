@@ -120,11 +120,11 @@ export function checkoutFormBody(product: CatalogProduct, origin: string, price:
     ['phone_number_collection[enabled]', 'true'],
     ['metadata[product_id]', product.id],
     ['metadata[product_name]', product.name],
-    ['metadata[ship_start]', '2027-01'],
+    ['metadata[ship_start]', '2027-02'],
     ['integration_identifier', integrationIdentifier(product.id)],
     [
       'custom_text[submit][message]',
-      'Preorder: your card is charged today. The first crate ships in January 2027.',
+      'Preorder: your card is charged today. The first crate ships in February 2027.',
     ],
     [
       'custom_text[shipping_address][message]',
@@ -135,14 +135,14 @@ export function checkoutFormBody(product: CatalogProduct, origin: string, price:
   if (product.billing === 'subscription') {
     fields.push(
       ['subscription_data[metadata][product_id]', product.id],
-      ['subscription_data[metadata][ship_start]', '2027-01'],
-      ['subscription_data[description]', 'Northstar Crate monthly box. First ship January 2027.'],
+      ['subscription_data[metadata][ship_start]', '2027-02'],
+      ['subscription_data[description]', 'Northstar Crate monthly box. First ship February 2027.'],
     );
   } else {
     fields.push(
       ['customer_creation', 'always'],
       ['payment_intent_data[metadata][product_id]', product.id],
-      ['payment_intent_data[metadata][ship_start]', '2027-01'],
+      ['payment_intent_data[metadata][ship_start]', '2027-02'],
       ['payment_intent_data[description]', `Northstar Crate ${product.name}`],
     );
   }
@@ -169,11 +169,11 @@ export function giftIntentFields(product: CatalogProduct, payer: Payer, address:
     ['amount', String(product.amountCents)],
     ['currency', 'usd'],
     ['receipt_email', payer.email],
-    ['description', `Northstar Crate ${product.name}. First ship January 2027.`],
+    ['description', `Northstar Crate ${product.name}. First ship February 2027.`],
     ['metadata[product_id]', product.id],
     ['metadata[product_name]', product.name],
     ['metadata[billing]', 'payment'],
-    ['metadata[ship_start]', '2027-01'],
+    ['metadata[ship_start]', '2027-02'],
     ...shippingFields('shipping', payer, address),
   ];
 }
@@ -197,11 +197,11 @@ export function subscriptionFields(customerId: string, price: string, product: C
     ['payment_settings[save_default_payment_method]', 'on_subscription'],
     ['billing_mode[type]', 'flexible'],
     ['expand[0]', 'latest_invoice.confirmation_secret'],
-    ['description', 'Northstar Crate monthly box. First ship January 2027.'],
+    ['description', 'Northstar Crate monthly box. First ship February 2027.'],
     ['metadata[product_id]', product.id],
     ['metadata[product_name]', product.name],
     ['metadata[billing]', 'subscription'],
-    ['metadata[ship_start]', '2027-01'],
+    ['metadata[ship_start]', '2027-02'],
     ['metadata[billing_start_month]', new Date().toISOString().slice(0, 7)],
   ];
 }
@@ -283,7 +283,7 @@ export async function createMonthlySubscription(
           ['receipt_email', payer.email],
           ['metadata[product_id]', product.id],
           ['metadata[billing]', 'subscription'],
-          ['metadata[ship_start]', '2027-01'],
+          ['metadata[ship_start]', '2027-02'],
           ...shippingFields('shipping', payer, address),
         ]),
         idempotencyKey: `${idempotencyKey}_intent`,

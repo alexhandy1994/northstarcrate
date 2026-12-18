@@ -64,7 +64,7 @@ export type Carrier = (typeof CARRIERS)[number];
 export function currentCycle(now = new Date()): string {
   const year = now.getUTCFullYear();
   const month = now.getUTCMonth() + 1;
-  if (year < 2027) return '2027-01';
+  if (year < 2027 || (year === 2027 && month < 2)) return '2027-02';
   return `${year}-${String(month).padStart(2, '0')}`;
 }
 

@@ -210,7 +210,7 @@ async function setupSuccess(): Promise<void> {
     const data = (await response.json()) as { paymentStatus?: string; productName?: string | null };
     if (data.paymentStatus === 'paid' || data.paymentStatus === 'succeeded' || data.paymentStatus === 'no_payment_required') {
       const name = data.productName ? ` for the ${data.productName}` : '';
-      status.textContent = `Payment received${name}. A Stripe receipt is on its way. The first crate ships in January 2027.`;
+      status.textContent = `Payment received${name}. A Stripe receipt is on its way. The first crate ships in February 2027.`;
       return;
     }
     if (data.paymentStatus === 'processing' || data.paymentStatus === 'requires_payment_method') {
