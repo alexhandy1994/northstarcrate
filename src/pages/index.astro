@@ -14,25 +14,31 @@ const monthly = getProduct('monthly')!;
 const gifts = ['gift', 'gift-premium', 'gift-3', 'gift-6'].map((id) => getProduct(id)!);
 const reasons = [
   {
-    title: 'For people away from Minnesota',
-    copy: 'The food is made by companies you can name, but ordering from each of them is a chore once you no longer live nearby. One crate gathers a few of them.',
+    image: '/images/why-away.jpg',
+    alt: 'A ribbon-tied snack box on a windowsill, with pine trees outside.',
+    title: 'If Minnesota is far away',
+    copy: 'One crate gathers a few small makers so you do not have to order from each company.',
   },
   {
-    title: 'For a household that wants the ritual',
-    copy: 'A monthly shipment is easier to keep than a pantry you have to restock yourself. Skip or cancel before the next billing date if a month should be skipped.',
+    image: '/images/why-home.jpg',
+    alt: 'An open snack crate on a kitchen table beside cocoa and tea.',
+    title: 'If you want it every month',
+    copy: 'The monthly box is a subscription. Skip or cancel before the next billing date.',
   },
   {
-    title: 'For a gift with a real address',
-    copy: 'A gift crate is one payment and someone else’s address in the lower 48. It does not start a subscription for them.',
+    image: '/images/why-gift.jpg',
+    alt: 'A gift crate with tea, two meat sticks, and marshmallows.',
+    title: 'If it is a gift',
+    copy: 'One payment, their address in the lower 48, and no subscription for them to cancel.',
   },
 ];
 const contents = [
-  ['Granola', 'From makers in the rotation, not a house brand.'],
-  ['Bars', 'Chocolate and snack bars from small batches.'],
-  ['Tea', 'Loose-leaf tea or a tisane, when tea is in that month.'],
-  ['Lefse chips', 'Crispy chips made from potato lefse.'],
-  ['Meat sticks', 'A savory piece. The premium gift adds two.'],
-  ['A drink', 'Non-alcoholic. The crate does not include alcohol.'],
+  ['Granola', 'From makers in the rotation.'],
+  ['Bars', 'Small-batch chocolate and snacks.'],
+  ['Tea', 'When tea is in that month.'],
+  ['Lefse chips', 'Crispy chips from potato lefse.'],
+  ['Meat sticks', 'Premium gift adds two.'],
+  ['A drink', 'Non-alcoholic. Always.'],
 ];
 ---
 
@@ -46,34 +52,39 @@ const contents = [
     <div class="wrap hero-grid">
       <div>
         <Eyebrow text="Eden Prairie, Minnesota" />
-        <h1>Minnesota food, sent once a month.</h1>
+        <h1>Minnesota food, once a month.</h1>
         <p class="lede">
-          Northstar Crate exists so you can get small-batch snacks and a non-alcoholic drink from Minnesota makers without ordering from each company. We pack a changing selection in {site.city} and ship it to the lower 48. The first crates go out in {site.shipStart}.
+          Small-batch snacks and a non-alcoholic drink from Minnesota makers, packed in {site.city} and shipped to the lower 48.
         </p>
+        <ul class="facts">
+          <li>{formatPrice(monthly.amountCents)} a month</li>
+          <li>Shipping included</li>
+          <li>Lower 48 only</li>
+          <li>First crate {site.shipStart}</li>
+          <li>No alcohol</li>
+        </ul>
         <div class="hero-actions">
           <CheckoutForm product={monthly} />
-          <a class="btn btn-ghost" href="#why">Why it exists</a>
+          <a class="btn btn-ghost" href="#gifts">Send a gift</a>
         </div>
-        <p class="fine">Charged today. {formatPrice(monthly.amountCents)} a month, shipping included. The first crate ships in {site.shipStart}, then once a month.</p>
+        <p class="fine">Charged today. After {site.shipStart}, a monthly crate ships once a month until you skip or cancel.</p>
       </div>
-      <aside class="panel" aria-label="What a crate is">
-        <p class="kicker">The product</p>
-        <h2>A crate, not a menu.</h2>
-        <p>Each box is a few Minnesota-made snacks plus a non-alcoholic drink. The mix changes. A given month does not include every maker.</p>
-        <p class="fine">Makers in the rotation: Crapola, Sted Foods, TeaSource, Norsland Lefse, and Hunter’s Reserve.</p>
-      </aside>
+      <div class="hero-visual">
+        <img class="hero-photo" src="/images/hero-crate.jpg" alt="An open crate with granola, a chocolate bar, tea, lefse chips, meat sticks, and cocoa with marshmallows." width="1200" height="900" />
+        <img class="hero-mark" src="/logo.png" alt="" width="731" height="651" />
+      </div>
     </div>
   </section>
 
   <section class="section" id="why">
     <div class="wrap">
       <Eyebrow text="Why it exists" />
-      <h2>One place for food that is otherwise scattered.</h2>
-      <p class="lede">Minnesota has a lot of small food companies. They are easy to miss if you moved, and tedious to reorder one by one if you stayed.</p>
+      <h2>One crate, instead of five orders.</h2>
       <div class="reason-grid">
         {
           reasons.map((reason) => (
             <article class="reason">
+              <img src={reason.image} alt={reason.alt} width="800" height="800" />
               <h3>{reason.title}</h3>
               <p>{reason.copy}</p>
             </article>
@@ -86,22 +97,22 @@ const contents = [
   <section class="section" id="how">
     <div class="wrap">
       <Eyebrow text="How it works" />
-      <h2>Preorder, then a crate a month.</h2>
+      <h2>Preorder now. First ship {site.shipStart}.</h2>
       <div class="steps">
         <article class="step">
           <div class="step-num">1</div>
           <h3>Choose a plan</h3>
-          <p>A monthly box for yourself, or a one-time gift: one crate, a premium crate, three months, or six months.</p>
+          <p>Monthly for yourself, or a gift: one crate, the $99 premium crate, three months, or six months.</p>
         </article>
         <article class="step">
           <div class="step-num">2</div>
           <h3>We pack in Eden Prairie</h3>
-          <p>Snacks and a non-alcoholic drink from the makers in that month’s rotation. We do not promise the same items every time.</p>
+          <p>A changing mix. A crate does not include every maker, or the same items, every month.</p>
         </article>
         <article class="step">
           <div class="step-num">3</div>
-          <h3>It ships in {site.shipStart}</h3>
-          <p>Lower 48 only. After the first month, a monthly crate goes out once a month until you skip or cancel.</p>
+          <h3>It ships to the lower 48</h3>
+          <p>Alaska, Hawaii, Puerto Rico, and military mail are declined at checkout. Shipping is already in the price.</p>
         </article>
       </div>
     </div>
@@ -110,13 +121,11 @@ const contents = [
   <section class="section" id="inside">
     <div class="wrap">
       <Eyebrow text="What’s in a box" />
-      <h2>A short list, and it rotates.</h2>
+      <h2>A rotating handful.</h2>
       <div class="bento">
         <article class="bento-lead">
-          <h3>What we will and will not promise.</h3>
-          <p>
-            You can count on Minnesota-made snacks and a non-alcoholic drink. You cannot count on a specific flavor, brand, or maker in every crate. The premium gift adds tea, two meat sticks, and marshmallows to go with the cocoa, on top of the regular gift crate.
-          </p>
+          <h3>The premium gift is the regular crate, plus more.</h3>
+          <p>Tea, two meat sticks, and marshmallows to go with the cocoa. Paid once. It does not renew.</p>
         </article>
         {
           contents.map(([title, copy]) => (
@@ -134,17 +143,8 @@ const contents = [
     <div class="wrap">
       <Eyebrow text="Makers" />
       <h2>Companies you can look up.</h2>
-      <p class="lede">These five are in the rotation. A crate does not include every one of them every month.</p>
-      <div class="maker-strip">
-        {
-          makers.map((maker) => (
-            <a href={`/makers#${maker.slug}`}>
-              <img src={maker.image} alt={maker.name} height="40" />
-            </a>
-          ))
-        }
-      </div>
-      <div class="maker-grid below">
+      <p class="lede">Five Minnesota makers are in the rotation. Not all of them are in every crate.</p>
+      <div class="maker-grid">
         {makers.map((maker) => <MakerCard maker={maker} />)}
       </div>
     </div>
@@ -154,9 +154,7 @@ const contents = [
     <div class="wrap">
       <Eyebrow text="Pricing" />
       <h2>Shipping is in the price.</h2>
-      <p class="lede">
-        Every price includes shipping to the lower 48. The monthly box bills again each month. Gifts are a single charge and do not renew.
-      </p>
+      <p class="lede">The monthly box bills again each month. Every gift is a single charge.</p>
       <Pricing />
     </div>
   </section>
@@ -164,13 +162,12 @@ const contents = [
   <section class="gift-band" id="gifts">
     <div class="wrap split">
       <div>
-        <Eyebrow text="Gifts" />
-        <h2>Send it to someone else’s address.</h2>
-        <p class="lede">
-          Use a gift when the person who will eat it is not the person paying. Enter their address at checkout. There is nothing for them to cancel.
-        </p>
+        <img class="hero-photo" src="/images/why-gift.jpg" alt="A wooden gift crate tied with a gold ribbon, holding tea, meat sticks, and marshmallows." width="800" height="800" />
       </div>
-      <div class="panel">
+      <div>
+        <Eyebrow text="Gifts" />
+        <h2>Their address. Your payment.</h2>
+        <p class="lede">Enter the recipient at checkout. Nothing renews unless they later start a monthly box themselves.</p>
         <div class="gift-actions">
           {gifts.map((product) => <CheckoutForm product={product} />)}
         </div>
@@ -191,8 +188,8 @@ const contents = [
     <div class="wrap">
       <form class="signup" data-enhance="true" data-astro-reload data-pending="Saving…" method="post" action="/api/subscribe">
         <Eyebrow text="Email" />
-        <h2>Ship dates, and not much else.</h2>
-        <p class="lede">Notes when a crate is about to ship, and the occasional maker mention. Unsubscribe by emailing us.</p>
+        <h2>A note when a crate ships.</h2>
+        <p class="lede">Ship dates and the occasional maker mention. Email us to get off the list.</p>
         <div class="hp" aria-hidden="true">
           <label>Leave this field empty<input name="northstar_hp" tabindex="-1" autocomplete="off" /></label>
         </div>
