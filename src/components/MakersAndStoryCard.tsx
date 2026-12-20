@@ -64,7 +64,7 @@ export function MakersAndStoryCard({ onOpenVendorModal }: MakersAndStoryCardProp
                           Sample Maker Story Card
                         </p>
                         <h3 className="font-display text-lg font-bold text-[#081c30]">
-                          Inside Your January Assortment
+                          Inside Your February Assortment
                         </h3>
                       </div>
                     </div>

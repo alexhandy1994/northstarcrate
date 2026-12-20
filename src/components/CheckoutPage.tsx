@@ -314,7 +314,7 @@ export function CheckoutPage({
     setCardError('');
 
     if (!agreedShipWindow) {
-      setCardError('Please confirm the January 2027 preorder ship window above.');
+      setCardError('Please confirm the February 2027 preorder ship window above.');
       return;
     }
 
@@ -334,7 +334,7 @@ export function CheckoutPage({
   };
 
   const mailtoSubject = encodeURIComponent(
-    `Northstar Crate Jan 2027 Preorder (${confirmedRef || 'Pending'}) — ${activePlan.name}`,
+    `Northstar Crate Feb 2027 Preorder (${confirmedRef || 'Pending'}) — ${activePlan.name}`,
   );
   const mailtoBody = encodeURIComponent(
     [
@@ -394,7 +394,7 @@ export function CheckoutPage({
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Your <strong>{activePlan.name}</strong> (${activePlan.price}) matched with{' '}
-                <strong>{assortmentPref}</strong> is reserved for our January 2027 shipping wave.
+                <strong>{assortmentPref}</strong> is reserved for our February 2027 shipping wave.
               </p>
             </div>
 
@@ -410,7 +410,7 @@ export function CheckoutPage({
               </p>
               <p className="text-[#3d9be0] font-semibold flex items-center gap-1.5 pt-1">
                 <ShieldCheck className="w-4 h-4" />
-                January 2027 earliest ship window • Full refund guarantee
+                February 2027 earliest ship window • Full refund guarantee
               </p>
             </div>
 
@@ -675,7 +675,7 @@ export function CheckoutPage({
                     className="mt-1 h-4 w-4 rounded accent-[#081c30]"
                   />
                   <span className="text-xs text-slate-600 leading-relaxed">
-                    I understand this is a <strong className="text-[#081c30]">January 2027 preorder</strong>{' '}
+                    I understand this is a <strong className="text-[#081c30]">February 2027 preorder</strong>{' '}
                     (not Christmas 2026 delivery) shipping once MN food-handler licensing and Twin
                     Cities commissary packing clear, with a{' '}
                     <strong className="text-[#081c30]">full refund guarantee</strong> if dates slip.
@@ -831,7 +831,7 @@ export function CheckoutPage({
                 <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-2 text-xs text-slate-300">
                   <p className="flex items-center gap-2 font-semibold text-white">
                     <Truck className="w-4 h-4 text-[#67b7eb]" />
-                    Ships January 2027 at the earliest
+                    Ships February 2027 at the earliest
                   </p>
                   <p className="flex items-center gap-2">
                     <Package className="w-4 h-4 text-[#fbb018]" />

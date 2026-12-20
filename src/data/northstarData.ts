@@ -125,7 +125,7 @@ export const BOX_PLANS: BoxPlan[] = [
       'Seasonal rotation across MN makers',
       'Includes gift message on Crate #1',
       'Lower-48 shipping included on all 6 boxes',
-      'Backed by our Jan 2027 ship guarantee',
+      'Backed by our Feb 2027 ship guarantee',
     ],
     ctaLabel: 'Preorder 6-Month Gift ($330)',
     isGift: true,

@@ -143,7 +143,7 @@ export function PricingPlans({ onSelectPlan }: PricingPlansProps) {
                 <Truck className="w-4 h-4 text-[#67b7eb]" />
               </h4>
               <p className="leading-relaxed">
-                First boxes ship in <strong className="text-white">January 2027</strong> at the
+                First boxes ship in <strong className="text-white">February 2027</strong> at the
                 earliest once Minnesota food-handler licensing and commissary packing are complete
                 (not a Christmas 2026 delivery). Full refund guaranteed if dates slip.
               </p>

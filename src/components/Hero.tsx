@@ -71,7 +71,7 @@ export function Hero({ onSelectPlan }: HeroProps) {
 
           <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
             <span className="font-bold text-[#081c30]">Transparent Launch Schedule:</span> First
-            crates ship in <span className="font-bold text-[#081c30]">January 2027</span> once
+            crates ship in <span className="font-bold text-[#081c30]">February 2027</span> once
             Minnesota food-handler licensing and commissary packing are finalized (not Christmas
             2026 delivery). Full refund guaranteed if dates shift.
           </div>

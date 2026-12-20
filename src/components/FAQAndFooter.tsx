@@ -9,7 +9,7 @@ interface FAQAndFooterProps {
 const FAQS = [
   {
     q: 'When will my first Northstar Crate ship?',
-    a: 'We are taking preorders now for a January 2027 launch at the earliest. First crates ship once our Minnesota Department of Agriculture food-handler license and Twin Cities commissary packing schedule are finalized. This is not a Christmas 2026 delivery. If our ship date shifts, we email every buyer immediately with a full refund option.',
+    a: 'We are taking preorders now for a February 2027 launch at the earliest. First crates ship once our Minnesota Department of Agriculture food-handler license and Twin Cities commissary packing schedule are finalized. This is not a Christmas 2026 delivery. If our ship date shifts, we email every buyer immediately with a full refund option.',
   },
   {
     q: 'Is shipping really included in the $55, $79, $165, and $330 prices?',
@@ -91,7 +91,7 @@ export function FAQAndFooter({ onGoToCheckout, onOpenVendorModal }: FAQAndFooter
                 Winter 2027 Launch Batch
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
-                Reserve your January 2027 Northstar Crate today.
+                Reserve your February 2027 Northstar Crate today.
               </h2>
               <p className="text-sm text-slate-300">
                 First-batch crates are sized directly to preorders. Lower-48 shipping included,
@@ -204,7 +204,7 @@ export function FAQAndFooter({ onGoToCheckout, onOpenVendorModal }: FAQAndFooter
               <p className="text-xs text-slate-400 leading-relaxed flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#fbb018] shrink-0 mt-0.5" />
                 <span>
-                  Preorders ship January 2027 at the earliest following MN food-handler licensing
+                  Preorders ship February 2027 at the earliest following MN food-handler licensing
                   &amp; commissary setup. Full refund guaranteed if dates slip.
                 </span>
               </p>

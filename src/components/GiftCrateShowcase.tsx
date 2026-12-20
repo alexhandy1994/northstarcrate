@@ -66,7 +66,7 @@ export function GiftCrateShowcase({ onSelectPlan }: GiftCrateShowcaseProps) {
               </button>
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
                 <Scale className="w-4 h-4 text-[#67b7eb]" />
-                Ships Jan 2027 • Refund guarantee
+                Ships Feb 2027 • Refund guarantee
               </span>
             </div>
           </div>

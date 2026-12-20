@@ -25,10 +25,10 @@ export function Navbar({ onGoToCheckout, onOpenVendorModal }: NavbarProps) {
         <p className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[#fbb018]">
             <Sparkles className="w-3.5 h-3.5" />
-            Jan 2027 Preorders Open
+            Feb 2027 Preorders Open
           </span>
           <span className="text-slate-300">
-            First crates ship January 2027 (not Christmas 2026) • Lower-48 shipping included •
+            First crates ship February 2027 (not Christmas 2026) • Lower-48 shipping included •
             Full refund guarantee
           </span>
         </p>
@@ -116,7 +116,7 @@ export function Navbar({ onGoToCheckout, onOpenVendorModal }: NavbarProps) {
                 }}
                 className="w-full inline-flex items-center justify-center gap-2 bg-[#081c30] text-white font-semibold text-sm px-5 py-3 rounded-full cursor-pointer"
               >
-                Preorder Jan 2027 Crate
+                Preorder Feb 2027 Crate
                 <ArrowUpRight className="w-4 h-4 text-[#fbb018]" />
               </button>
               <button
