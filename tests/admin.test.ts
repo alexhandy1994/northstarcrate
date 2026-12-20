@@ -27,7 +27,7 @@ describe('admin lock', () => {
   it('asks for the password and then shows demo orders', async () => {
     const denied = await handleAdmin(new Request(`${ORIGIN}/admin/orders`), env());
     expect(denied.status).toBe(200);
-    expect(await denied.text()).toMatch(/This desk is locked/);
+    expect(await denied.text()).toMatch(/stay behind this lock/);
 
     const login = await handleAdmin(
       new Request(`${ORIGIN}/admin/login`, {

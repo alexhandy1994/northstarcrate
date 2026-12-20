@@ -1,9 +1,0 @@
----
-interface Props {
-  text: string;
-  cms?: string;
-}
-const { text, cms } = Astro.props;
----
-
-<p class="eyebrow">{cms ? <span data-cms={cms}>{text}</span> : <span>{text}</span>}</p>

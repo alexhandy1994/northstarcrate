@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Manage billing · Northstar Crate</title>
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main data-billing>
+      <a href="/"><img src="/images/logo.png" alt="Northstar Crate" /></a>
+      <h1>Manage billing</h1>
+      <p>Update your payment card or stop your subscription from renewing.</p>
+      <p data-billing-note role="status" aria-live="polite"></p>
+      <form method="post" data-billing-login>
+        <label for="billing-email">Email from checkout</label>
+        <input id="billing-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <button type="submit">Email me a sign-in link</button>
+      </form>
+      <button data-billing-verify type="button" hidden>Continue to billing</button>
+      <section data-billing-account hidden aria-labelledby="billing-account-title">
+        <h2 id="billing-account-title">Your subscriptions</h2>
+        <div data-billing-plans></div>
+        <form data-billing-card hidden aria-labelledby="billing-card-title">
+          <h3 id="billing-card-title">New payment card</h3>
+          <p>This card will be used for future renewals.</p>
+          <div data-card-input></div>
+          <p><button type="submit">Save card</button> <button type="button" data-card-close>Back</button></p>
+        </form>
+        <p><button type="button" data-billing-logout>Sign out</button></p>
+      </section>
+      <p>Need help? <a href="mailto:hello@northstarcrate.com">Email hello@northstarcrate.com</a>.</p>
+    </main>
+    <script type="module" src="/src/scripts/billing-page.ts"></script>
+  </body>
+</html>
