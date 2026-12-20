@@ -134,8 +134,8 @@ export function FAQAndFooter({ onGoToCheckout, onOpenVendorModal }: FAQAndFooter
                 </div>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Northstar Crate LLC • Eden Prairie, Minnesota. 100% shelf-stable, food-only,
-                non-alcoholic Minnesota care packages shipped across the Lower 48.
+                Curated crates of Minnesota-made snacks and non-alcoholic drinks, packed in Eden
+                Prairie and shipped to the lower 48.
               </p>
             </div>
 

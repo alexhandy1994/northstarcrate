@@ -30,9 +30,8 @@ export function Hero({ onSelectPlan }: HeroProps) {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-            Curated shelf-stable snacks, sweets, and small-batch coffee or tea crafted by licensed
-            Minnesota makers—weighed under 2 lb with a Maker Story Card and Lower-48 shipping
-            built right in.
+            Curated crates of Minnesota-made snacks and non-alcoholic drinks, packed in Eden Prairie
+            and shipped to the lower 48.
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5 pt-1">
