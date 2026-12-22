@@ -7,18 +7,18 @@ export function studioPage(csrf: string): Response {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edit the site · Northstar</title>
   <style>
-    body { margin: 0; font-family: "Segoe UI", sans-serif; color: #081c30; background: #f4f8fc; }
-    header { display: flex; gap: 1rem; align-items: center; padding: .7rem 1rem; background: #081c30; color: #fff; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; color: #001830; background: #fff8ee; }
+    header { display: flex; gap: 1rem; align-items: center; padding: .7rem 1rem; background: #001830; color: #fff8ee; }
     header p { margin: 0; flex: 1; font-size: .95rem; }
-    a { color: #fbb018; }
-    button { background: #fbb018; color: #081c30; font-weight: 700; border: 0; min-height: 44px; padding: .5rem 1rem; cursor: pointer; border-radius: 999px; }
+    a { color: #fca800; }
+    button { background: #fca800; color: #001830; font-weight: 700; border: 0; min-height: 44px; padding: .5rem 1rem; cursor: pointer; }
     iframe { width: 100%; height: calc(100vh - 64px); border: 0; background: white; }
   </style>
 </head>
 <body>
   <header>
     <strong>Edit the site</strong>
-    <p>This storefront draws its copy in the browser, so saved edits will not replace those words yet. Prices still stay on the server.</p>
+    <p>Click the gold outlines, change the words, then save. Checkout prices do not change here.</p>
     <a href="/admin">Admin</a>
     <button id="save" type="button">Save</button>
     <span id="status" role="status"></span>

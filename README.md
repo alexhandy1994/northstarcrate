@@ -1,6 +1,6 @@
 # Northstar Crate
 
-Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The storefront is a Vite and React build. Checkout asks the Cloudflare Pages Functions for a Stripe client secret, and the server sets the price. The packing desk lives at `/admin`.
+Marketing and preorder site for Northstar Crate LLC in Eden Prairie, Minnesota. It sells a monthly box of Minnesota-made snacks and non-alcoholic drinks, plus gift crates, shipped to the lower 48. The first crates ship in February 2027. Payments are taken on this site with Stripe’s Payment Element and Address Element. Gifts create a PaymentIntent. The monthly box creates a Subscription. The site is a static Astro build with Cloudflare Pages Functions for checkout, email signup, contact messages, and Stripe webhooks.
 
 Until Stripe keys and a KV binding are set, checkout buttons explain that checkout isn’t configured, and form submissions are accepted but not stored.
 

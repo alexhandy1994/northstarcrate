@@ -1,0 +1,38 @@
+---
+import type { FaqItem } from '../data/faq';
+import { site } from '../config/site';
+
+interface Props {
+  items: readonly FaqItem[];
+}
+const { items } = Astro.props;
+
+function pieces(answer: string): string[] {
+  return answer.split(site.email);
+}
+---
+
+<div class="faq-list">
+  {
+    items.map((item) => (
+      <details class="faq-item" id={item.id}>
+        <summary>{item.question}</summary>
+        <div class="faq-answer">
+          <p>
+            {pieces(item.answer).map((part, index) => (
+              <>
+                {index > 0 && <a href={`mailto:${site.email}`}>{site.email}</a>}
+                {part}
+              </>
+            ))}
+          </p>
+          {item.href && (
+            <p>
+              <a href={item.href}>{item.hrefLabel}</a>
+            </p>
+          )}
+        </div>
+      </details>
+    ))
+  }
+</div>

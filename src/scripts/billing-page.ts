@@ -1,4 +1,3 @@
-import '../billing.css';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
 
