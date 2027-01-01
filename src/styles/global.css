@@ -273,6 +273,14 @@ p { margin: 0 0 0.9rem; }
 }
 .hero-card img { width: 100%; height: auto; border-radius: 1.5rem; display: block; }
 .hero-caption { margin: 0.7rem 0.4rem 0.3rem; color: var(--ink-soft); font-size: 0.88rem; }
+.superior-feature { background: var(--cream); }
+.feature-video {
+  width: 100%;
+  height: auto;
+  border-radius: 1.5rem;
+  background: #e7eef5;
+  display: block;
+}
 #address-element:not(:empty) { min-height: 16rem; }
 .price-card .btn { white-space: normal; text-align: center; }
 .address-status { color: var(--ink-soft); }

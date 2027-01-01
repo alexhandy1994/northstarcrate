@@ -1,0 +1,33 @@
+---
+import CheckoutForm from './CheckoutForm.astro';
+import { getProduct } from '../config/products';
+
+const superior = getProduct('gift-premium')!;
+---
+
+<section class="section superior-feature" id="superior">
+  <div class="wrap split">
+    <video
+      class="feature-video"
+      data-feature-video
+      controls
+      muted
+      loop
+      playsinline
+      autoplay
+      preload="metadata"
+      poster="/images/superior-box.jpg"
+      width="1280"
+      height="960"
+      aria-label="Example of an open Superior Box packed with snacks."
+    >
+      <source src="/videos/superior-box.mp4" type="video/mp4" />
+    </video>
+    <div>
+      <p class="eyebrow">Superior Box</p>
+      <h2>The fullest crate, every month.</h2>
+      <p class="lede">The Superior Box includes 8–10 snacks, teas, coffees, or beverages. This video is an example. The mix changes, and a crate does not include every maker.</p>
+      <CheckoutForm product={superior} variant="gold" />
+    </div>
+  </div>
+</section>

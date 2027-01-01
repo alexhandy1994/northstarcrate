@@ -56,7 +56,16 @@ function setupPage(): void {
   document.querySelector('.dock')?.classList.toggle('is-shown', window.scrollY > 480);
   setupReveal();
   setupMarquee();
+  setupFeatureVideo();
   void setupSuccess();
+}
+
+function setupFeatureVideo(): void {
+  if (!reduceMotion) return;
+  document.querySelectorAll<HTMLVideoElement>('[data-feature-video]').forEach((video) => {
+    video.autoplay = false;
+    video.pause();
+  });
 }
 
 function setupReveal(): void {
