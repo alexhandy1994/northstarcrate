@@ -119,7 +119,7 @@ Create **one Product per offering**. Don’t put the gifts and the subscription 
 
 1. **Northstar Crate Hennepin Box** — recurring Price, $55 USD, billed every month.
 2. **Northstar Crate State Box** — recurring Price, $79 USD, billed every month.
-3. **Northstar Crate Superior Box** — recurring Price, $99 USD, billed every month. The State Box, plus tea, two meat sticks, and marshmallows to go with the cocoa.
+3. **Northstar Crate Superior Box** — recurring Price, $99 USD, billed every month.
 
 Copy each Price ID (`price_...`). If you later raise the monthly box to $65 or $79, add a new recurring Price and update `STRIPE_PRICE_MONTHLY` and `amountCents`. Leave the old Price in place so current subscribers are not moved by accident.
 

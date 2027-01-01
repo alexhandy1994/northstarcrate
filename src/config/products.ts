@@ -63,15 +63,13 @@ export const products = [
   {
     id: 'gift-premium',
     name: 'Superior Box',
-    summary: 'The State Box, plus tea, two meat sticks, and marshmallows. Billed monthly.',
+    summary: 'More than The State Box. Billed monthly.',
     amountCents: 9900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
     shippingIncluded: true,
     highlights: [
       'Everything in The State Box',
-      'Tea and two meat sticks',
-      'Marshmallows to go with the cocoa',
       'Charged today, then monthly',
       'Skip or cancel before the next billing date',
       'Includes 8–10 snacks, teas, coffees, or beverages',
