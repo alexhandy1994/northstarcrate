@@ -113,6 +113,7 @@ function setupQuiz(): void {
       result.append(copy, link);
     }
     if (next) next.hidden = true;
+    if (back) back.hidden = true;
     steps.forEach((fieldset) => {
       fieldset.hidden = true;
     });
