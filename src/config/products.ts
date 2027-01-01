@@ -74,6 +74,7 @@ export const products = [
       'Marshmallows to go with the cocoa',
       'Charged today, then monthly',
       'Skip or cancel before the next billing date',
+      'Includes 8–10 snacks, teas, coffees, or beverages',
     ],
   },
 ] as const satisfies readonly Product[];
