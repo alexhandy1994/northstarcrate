@@ -19,6 +19,8 @@ let publishableKey = '';
 let product: CatalogProduct | null = null;
 let useManualAddress = true;
 let signedInEmail = '';
+let addressMounted = false;
+let paymentMounted = false;
 
 function boot(): void {
   const app = document.getElementById('checkout-app');
@@ -139,12 +141,12 @@ async function mountElements(item: CatalogProduct): Promise<void> {
     defaultValues: { address: { country: 'US' } },
   });
   paymentElement = elements.create('payment', { layout: 'tabs' });
-  addressElement.mount('#address-element');
-  paymentElement.mount('#payment-element');
   const status = document.getElementById('address-status');
   addressElement.on('ready', () => {
     if (status) status.hidden = true;
   });
+  const current = document.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.panel;
+  if (current === 'shipping' || current === 'payment') mountVisibleElements(current);
   useManualAddress = false;
   const manual = document.getElementById('manual-address');
   if (manual) manual.hidden = true;
@@ -156,11 +158,23 @@ async function mountElements(item: CatalogProduct): Promise<void> {
   });
 }
 
+function mountVisibleElements(step: Step): void {
+  if (step === 'shipping' && addressElement && !addressMounted) {
+    addressElement.mount('#address-element');
+    addressMounted = true;
+  }
+  if (step === 'payment' && paymentElement && !paymentMounted) {
+    paymentElement.mount('#payment-element');
+    paymentMounted = true;
+  }
+}
+
 function showStep(step: Step): void {
   if (!STEPS.includes(step)) return;
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
     panel.hidden = panel.dataset.panel !== step;
   });
+  mountVisibleElements(step);
   document.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((tab) => {
     const on = tab.dataset.stepTab === step;
     tab.classList.toggle('is-current', on);
