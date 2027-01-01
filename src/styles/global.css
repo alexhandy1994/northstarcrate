@@ -282,6 +282,7 @@ p { margin: 0 0 0.9rem; }
   display: block;
 }
 #address-element:not(:empty) { min-height: 16rem; }
+#address-element.is-pending { visibility: hidden; }
 .price-card .btn { white-space: normal; text-align: center; }
 .address-status { color: var(--ink-soft); }
 .pay-commitment { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--cream); }

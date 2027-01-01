@@ -174,13 +174,17 @@ function applyRecipientName(): void {
 
 function fallbackIfAddressClipped(): void {
   if (useManualAddress || !addressMounted) return;
+  const host = document.getElementById('address-element');
   const iframe = document.querySelector('#address-element iframe');
-  if (iframe instanceof HTMLIFrameElement && iframe.getBoundingClientRect().height >= 220) return;
+  if (iframe instanceof HTMLIFrameElement && iframe.getBoundingClientRect().height >= 220) {
+    host?.classList.remove('is-pending');
+    return;
+  }
+  host?.classList.remove('is-pending');
   useManualAddress = true;
   addressElement?.unmount();
   addressMounted = false;
   addressReady = false;
-  const host = document.getElementById('address-element');
   if (host) host.hidden = true;
   const status = document.getElementById('address-status');
   if (status) status.hidden = true;
@@ -212,7 +216,10 @@ function mountVisibleElements(step: Step): void {
     ensureAddressElement();
     if (addressElement && !addressMounted) {
       const host = document.getElementById('address-element');
-      if (host) host.hidden = false;
+      if (host) {
+        host.hidden = false;
+        host.classList.add('is-pending');
+      }
       addressElement.mount('#address-element');
       addressMounted = true;
     }
