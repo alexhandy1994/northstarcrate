@@ -6,18 +6,15 @@
  * People who already subscribed stay on the Stripe Price they checked out
  * with until you change their subscription in Stripe.
  *
- * Prepaid gifts are currently 3× and 6× the monthly price. They are separate
- * numbers on purpose, so you can change the monthly price without silently
- * changing a gift.
+ * Gift prices are separate from the monthly price on purpose, so raising the
+ * Hennepin Box does not silently change a gift.
  */
 export type BillingMode = 'subscription' | 'payment';
 
 export type PriceEnv =
   | 'STRIPE_PRICE_MONTHLY'
   | 'STRIPE_PRICE_GIFT'
-  | 'STRIPE_PRICE_GIFT_PREMIUM'
-  | 'STRIPE_PRICE_GIFT_3'
-  | 'STRIPE_PRICE_GIFT_6';
+  | 'STRIPE_PRICE_GIFT_PREMIUM';
 
 export interface Product {
   id: string;
@@ -33,7 +30,7 @@ export interface Product {
 export const products = [
   {
     id: 'monthly',
-    name: 'Monthly Box',
+    name: 'Hennepin Box',
     summary: 'A new crate every month. Shipping included.',
     amountCents: 5500,
     billing: 'subscription',
@@ -49,63 +46,34 @@ export const products = [
   },
   {
     id: 'gift',
-    name: 'Gift Crate',
-    summary: 'One crate, one address, no subscription.',
+    name: 'The State Box',
+    summary: 'A fuller crate every month. Shipping included.',
     amountCents: 7900,
-    billing: 'payment',
+    billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT',
     shippingIncluded: true,
     highlights: [
-      'A single shipment',
+      'Charged today, then monthly',
       'Shipping included in the lower 48',
-      'Ships starting February 2027',
-      'Does not renew',
+      'First crate ships February 2027',
+      'Skip or cancel before the next billing date',
       'Includes 6–8 snacks, teas, coffees, or beverages',
     ],
   },
   {
     id: 'gift-premium',
-    name: 'Premium Gift Crate',
-    summary: 'The gift crate, plus tea, two meat sticks, and marshmallows to go with the cocoa.',
+    name: 'Superior Box',
+    summary: 'The State Box, plus tea, two meat sticks, and marshmallows. Billed monthly.',
     amountCents: 9900,
-    billing: 'payment',
+    billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
     shippingIncluded: true,
     highlights: [
-      'The regular gift crate',
+      'Everything in The State Box',
       'Tea and two meat sticks',
       'Marshmallows to go with the cocoa',
-      'One shipment · does not renew',
-    ],
-  },
-  {
-    id: 'gift-3',
-    name: '3-Month Gift',
-    summary: 'Three monthly crates, paid once.',
-    amountCents: 16500,
-    billing: 'payment',
-    priceEnv: 'STRIPE_PRICE_GIFT_3',
-    shippingIncluded: true,
-    highlights: [
-      'Three crates, prepaid',
-      'Same $55 a crate as the monthly box',
-      'Shipping included',
-      'Does not renew',
-    ],
-  },
-  {
-    id: 'gift-6',
-    name: '6-Month Gift',
-    summary: 'Six monthly crates, paid once.',
-    amountCents: 33000,
-    billing: 'payment',
-    priceEnv: 'STRIPE_PRICE_GIFT_6',
-    shippingIncluded: true,
-    highlights: [
-      'Six crates, prepaid',
-      'Same $55 a crate as the monthly box',
-      'Shipping included',
-      'Does not renew',
+      'Charged today, then monthly',
+      'Skip or cancel before the next billing date',
     ],
   },
 ] as const satisfies readonly Product[];
@@ -130,10 +98,7 @@ export function formatPrice(cents: number): string {
 export function checkoutLabel(product: CatalogProduct): string {
   const price = formatPrice(product.amountCents);
   if (product.id === 'monthly') return 'Preorder';
-  if (product.id === 'gift') return `Send a crate · ${price}`;
-  if (product.id === 'gift-premium') return `Premium crate · ${price}`;
-  if (product.id === 'gift-3') return `Give 3 months · ${price}`;
-  return `Give 6 months · ${price}`;
+  return `Subscribe · ${price}`;
 }
 
 export function cadenceLabel(product: CatalogProduct): string {

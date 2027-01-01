@@ -73,7 +73,7 @@ function start() {
     for (const plan of payload.plans || []) {
       const section = document.createElement('article');
       const label = document.createElement('h3');
-      label.textContent = 'Monthly Box';
+      label.textContent = 'Hennepin Box';
       const details = document.createElement('p');
       const date = plan.periodEnd ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(plan.periodEnd * 1000)) : '';
       const status = ({ active: 'Active', trialing: 'Trial', past_due: 'Payment past due', canceled: 'Canceled', incomplete: 'Incomplete' } as Record<string,string>)[plan.status] || 'Unavailable';

@@ -36,13 +36,9 @@ Edit `src/config/products.ts`. Amounts are US cents (`5500` is $55). Then create
 
 | Product | Amount today | Env var |
 | --- | --- | --- |
-| Monthly Box (subscription) | $55 / month | `STRIPE_PRICE_MONTHLY` |
-| Gift Crate (one-time) | $79 | `STRIPE_PRICE_GIFT` |
-| Premium Gift Crate (one-time) | $99 | `STRIPE_PRICE_GIFT_PREMIUM` |
-| 3-month prepaid gift | $165 | `STRIPE_PRICE_GIFT_3` |
-| 6-month prepaid gift | $330 | `STRIPE_PRICE_GIFT_6` |
-
-The 3-month and 6-month gifts are currently 3× and 6× the monthly price. They are separate numbers, so raising the monthly price does not silently change a gift.
+| Hennepin Box (subscription) | $55 / month | `STRIPE_PRICE_MONTHLY` |
+| The State Box (one-time) | $79 | `STRIPE_PRICE_GIFT` |
+| Superior Box (one-time) | $99 | `STRIPE_PRICE_GIFT_PREMIUM` |
 
 ## Maker logos
 
@@ -121,11 +117,9 @@ Use a [Stripe sandbox](https://docs.stripe.com/sandboxes) for development, not t
 
 Create **one Product per offering**. Don’t put the gifts and the subscription on a single Product. Name them so the Checkout line is obvious:
 
-1. **Northstar Crate Monthly Box** — recurring Price, $55 USD, billed every month.
-2. **Northstar Crate Gift Crate** — one-time Price, $79 USD.
-3. **Northstar Crate Premium Gift Crate** — one-time Price, $99 USD. The gift crate, plus tea, two meat sticks, and marshmallows to go with the cocoa.
-4. **Northstar Crate 3-Month Gift** — one-time Price, $165 USD.
-5. **Northstar Crate 6-Month Gift** — one-time Price, $330 USD.
+1. **Northstar Crate Hennepin Box** — recurring Price, $55 USD, billed every month.
+2. **Northstar Crate State Box** — recurring Price, $79 USD, billed every month.
+3. **Northstar Crate Superior Box** — recurring Price, $99 USD, billed every month. The State Box, plus tea, two meat sticks, and marshmallows to go with the cocoa.
 
 Copy each Price ID (`price_...`). If you later raise the monthly box to $65 or $79, add a new recurring Price and update `STRIPE_PRICE_MONTHLY` and `amountCents`. Leave the old Price in place so current subscribers are not moved by accident.
 
@@ -145,10 +139,8 @@ If a call returns 403, add only the permission named in that error. Use a sandbo
 | `STRIPE_SECRET_KEY` | The restricted key. The variable name is historical; put the `rk_` key here. |
 | `STRIPE_PUBLISHABLE_KEY` | The publishable key (`pk_`). The checkout page receives it from `/api/config`. It is safe in the browser. Do not put the restricted key in this variable. |
 | `STRIPE_PRICE_MONTHLY` | Monthly Price ID |
-| `STRIPE_PRICE_GIFT` | Gift crate Price ID (configuration gate; embedded charge amount comes from the catalog) |
-| `STRIPE_PRICE_GIFT_PREMIUM` | Premium gift crate Price ID (configuration gate; amount comes from the catalog) |
-| `STRIPE_PRICE_GIFT_3` | 3-month Price ID (configuration gate; amount comes from the catalog) |
-| `STRIPE_PRICE_GIFT_6` | 6-month Price ID (configuration gate; amount comes from the catalog) |
+| `STRIPE_PRICE_GIFT` | The State Box monthly Price ID |
+| `STRIPE_PRICE_GIFT_PREMIUM` | Superior Box monthly Price ID |
 | `BILLING_ORIGIN` | This environment’s exact HTTPS origin, without a trailing slash (e.g. `https://northstarcrate.com`). |
 | `BILLING_EMAIL_FROM` | Sign-in email sender on a domain verified with Resend. |
 | `BILLING_EMAIL_API_KEY` | Resend sending-only key, encrypted in Pages settings. |

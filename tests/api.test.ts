@@ -61,10 +61,10 @@ describe('catalog', () => {
     expect(getProduct('monthly')?.amountCents).toBe(5500);
     expect(getProduct('gift')?.amountCents).toBe(7900);
     expect(getProduct('gift-premium')?.amountCents).toBe(9900);
-    expect(getProduct('gift-3')?.amountCents).toBe(16500);
-    expect(getProduct('gift-6')?.amountCents).toBe(33000);
+    expect(getProduct('gift-3')).toBeUndefined();
+    expect(getProduct('gift-6')).toBeUndefined();
     expect(getProduct('monthly')?.billing).toBe('subscription');
-    expect(products.filter((product) => product.id !== 'monthly').every((product) => product.billing === 'payment')).toBe(true);
+    expect(products.every((product) => product.billing === 'subscription')).toBe(true);
     expect(formatPrice(5500)).toBe('$55');
     expect(formatPrice(6550)).toBe('$65.50');
   });
@@ -149,13 +149,19 @@ describe('checkout', () => {
     expect(subscription.join(' ')).not.toContain('payment_method_types');
   });
 
-  it('creates a gift PaymentIntent and returns its client secret', async () => {
-    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
-      expect(String(url)).toContain('/v1/payment_intents');
-      return new Response(JSON.stringify({ id: 'pi_123', client_secret: 'pi_123_secret_abc' }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
+  it('starts a monthly subscription for The State Box', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      const path = String(url);
+      if (path.includes('/v1/customers')) {
+        return new Response(JSON.stringify({ id: 'cus_123' }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (path.includes('/v1/subscriptions')) {
+        return new Response(JSON.stringify({
+          id: 'sub_123',
+          latest_invoice: { confirmation_secret: { client_secret: 'pi_123_secret_abc' } },
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ id: 'pi_123' }), { status: 200, headers: { 'content-type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetchMock);
     const env: NorthstarEnv = {
@@ -165,8 +171,8 @@ describe('checkout', () => {
     };
     const response = await handleApi(post('/api/checkout/prepare', { productId: 'gift', ...deliverable }), env);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ configured: true, clientSecret: 'pi_123_secret_abc', billing: 'payment' });
-    expect(String(fetchMock.mock.calls[0]?.[1]?.body)).not.toContain('payment_method_types');
+    expect(await response.json()).toMatchObject({ configured: true, clientSecret: 'pi_123_secret_abc', billing: 'subscription' });
+    expect(fetchMock.mock.calls.some((call) => String(call[0]).includes('/v1/subscriptions'))).toBe(true);
   });
 });
 
@@ -178,7 +184,7 @@ describe('customer billing handoff', () => {
     const id = { paymentIntentId: 'pi_invoice' };
     expect((await handleApi(post('/api/payment-status', id), env)).status).toBe(403);
     const response = await handleApi(post('/api/payment-status', { ...id, clientSecret: intent.client_secret }), env);
-    expect(await response.json()).toEqual({ ok: true, paymentStatus: 'succeeded', productName: 'Gift Crate' });
+    expect(await response.json()).toEqual({ ok: true, paymentStatus: 'succeeded', productName: 'The State Box' });
   });
 
   it('does not enable live checkout with only Stripe keys and prices', async () => {

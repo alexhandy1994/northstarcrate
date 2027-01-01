@@ -136,7 +136,7 @@ export function checkoutFormBody(product: CatalogProduct, origin: string, price:
     fields.push(
       ['subscription_data[metadata][product_id]', product.id],
       ['subscription_data[metadata][ship_start]', '2027-02'],
-      ['subscription_data[description]', 'Northstar Crate monthly box. First ship February 2027.'],
+      ['subscription_data[description]', `Northstar Crate ${product.name}. First ship February 2027.`],
     );
   } else {
     fields.push(
@@ -197,7 +197,7 @@ export function subscriptionFields(customerId: string, price: string, product: C
     ['payment_settings[save_default_payment_method]', 'on_subscription'],
     ['billing_mode[type]', 'flexible'],
     ['expand[0]', 'latest_invoice.confirmation_secret'],
-    ['description', 'Northstar Crate monthly box. First ship February 2027.'],
+    ['description', `Northstar Crate ${product.name}. First ship February 2027.`],
     ['metadata[product_id]', product.id],
     ['metadata[product_name]', product.name],
     ['metadata[billing]', 'subscription'],

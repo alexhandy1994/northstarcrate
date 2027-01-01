@@ -11,7 +11,7 @@ import { formatPrice, getProduct } from '../config/products';
 import { site } from '../config/site';
 
 const monthly = getProduct('monthly')!;
-const gifts = ['gift', 'gift-premium', 'gift-3', 'gift-6'].map((id) => getProduct(id)!);
+const otherBoxes = ['gift', 'gift-premium'].map((id) => getProduct(id)!);
 const reasons = [
   {
     image: '/images/why-away.jpg',
@@ -23,13 +23,13 @@ const reasons = [
     image: '/images/why-home.jpg',
     alt: 'An open snack crate on a kitchen table beside cocoa and tea.',
     title: 'If you want it every month',
-    copy: 'The monthly box is a subscription. Skip or cancel before the next billing date.',
+    copy: 'The Hennepin Box is a subscription. Skip or cancel before the next billing date.',
   },
   {
     image: '/images/why-gift.jpg',
-    alt: 'A gift crate with tea, two meat sticks, and marshmallows.',
-    title: 'If it is a gift',
-    copy: 'One payment, their address in the lower 48, and no subscription for them to cancel.',
+    alt: 'An open crate with tea, meat sticks, and marshmallows.',
+    title: 'If you want a fuller crate',
+    copy: 'The State Box and Superior Box also ship every month. Skip or cancel before the next billing date.',
   },
 ];
 const contents = [
@@ -37,7 +37,7 @@ const contents = [
   ['Bars', 'Small-batch chocolate and snacks.'],
   ['Tea', 'When tea is in that month.'],
   ['Lefse chips', 'Crispy chips from potato lefse.'],
-  ['Meat sticks', 'Premium gift adds two.'],
+  ['Meat sticks', 'The Superior Box adds two.'],
   ['A drink', 'Non-alcoholic. Always.'],
 ];
 ---
@@ -46,7 +46,7 @@ const contents = [
   home
   dock
   title={site.name}
-  description="Northstar Crate sends small-batch Minnesota snacks and non-alcoholic drinks to the lower 48. Monthly, or as a gift. First crates ship February 2027."
+  description="Northstar Crate sends small-batch Minnesota snacks and non-alcoholic drinks to the lower 48. Each box bills monthly. First crates ship February 2027."
 >
   <section class="hero">
     <div class="wrap hero-grid">
@@ -58,7 +58,7 @@ const contents = [
         </p>
         <div class="hero-actions">
           <CheckoutForm product={monthly} />
-          <a class="btn btn-ghost" href="#gifts">Send a gift</a>
+          <a class="btn btn-ghost" href="#pricing">See the boxes</a>
         </div>
         <p class="fine" data-cms="hero.fine">Charged today. After {site.shipStart}, a monthly crate ships once a month until you skip or cancel.</p>
       </div>
@@ -72,7 +72,7 @@ const contents = [
     <div class="wrap">
       <Eyebrow text="The boxes" cms="boxes.eyebrow" />
       <h2 data-cms="boxes.title">Shipping is in the price.</h2>
-      <p class="lede" data-cms="boxes.lede">The monthly box bills again each month. Every gift is a single charge. First crates ship {site.shipStart}.</p>
+      <p class="lede" data-cms="boxes.lede">Every box bills again each month. Shipping is included. First crates ship {site.shipStart}.</p>
       <Pricing />
     </div>
   </section>
@@ -103,7 +103,7 @@ const contents = [
         <article class="step">
           <div class="step-num">1</div>
           <h3 data-cms="how.1.title">Choose a plan</h3>
-          <p data-cms="how.1.copy">Monthly for yourself, or a gift: one crate, the $99 premium crate, three months, or six months.</p>
+          <p data-cms="how.1.copy">Pick the Hennepin Box, The State Box, or the Superior Box. Each one bills monthly.</p>
         </article>
         <article class="step">
           <div class="step-num">2</div>
@@ -125,8 +125,8 @@ const contents = [
       <h2 data-cms="inside.title">A rotating handful.</h2>
       <div class="bento">
         <article class="bento-lead">
-          <h3 data-cms="inside.lead.title">The premium gift is the regular crate, plus more.</h3>
-          <p data-cms="inside.lead.copy">Tea, two meat sticks, and marshmallows to go with the cocoa. Paid once. It does not renew.</p>
+          <h3 data-cms="inside.lead.title">The Superior Box is The State Box, plus more.</h3>
+          <p data-cms="inside.lead.copy">Tea, two meat sticks, and marshmallows to go with the cocoa. It bills monthly, like the other boxes.</p>
         </article>
         {
           contents.map(([title, copy], index) => (
@@ -151,17 +151,17 @@ const contents = [
     </div>
   </section>
 
-  <section class="gift-band" id="gifts">
+  <section class="gift-band" id="fuller-boxes">
     <div class="wrap split">
       <div>
-        <img class="hero-photo" src="/images/why-gift.jpg" alt="A wooden gift crate tied with a gold ribbon, holding tea, meat sticks, and marshmallows." width="800" height="800" />
+        <img class="hero-photo" src="/images/why-gift.jpg" alt="An open crate holding tea, meat sticks, and marshmallows." width="800" height="800" />
       </div>
       <div>
-        <Eyebrow text="Gifts" cms="gifts.eyebrow" />
-        <h2 data-cms="gifts.title">Their address. Your payment.</h2>
-        <p class="lede" data-cms="gifts.lede">Enter the recipient at checkout. Nothing renews unless they later start a monthly box themselves.</p>
+        <Eyebrow text="Fuller boxes" cms="gifts.eyebrow" />
+        <h2 data-cms="gifts.title">More in the crate, every month.</h2>
+        <p class="lede" data-cms="gifts.lede">The State Box and Superior Box bill monthly, the same way the Hennepin Box does. Skip or cancel before the next billing date.</p>
         <div class="gift-actions">
-          {gifts.map((product) => <CheckoutForm product={product} />)}
+          {otherBoxes.map((product) => <CheckoutForm product={product} />)}
         </div>
       </div>
     </div>

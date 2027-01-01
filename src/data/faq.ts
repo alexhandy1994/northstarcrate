@@ -1,4 +1,4 @@
-export type FaqGroup = 'Orders' | 'Shipping' | 'Gifts' | 'Food';
+export type FaqGroup = 'Orders' | 'Shipping' | 'Boxes' | 'Food';
 
 export interface FaqItem {
   id: string;
@@ -49,7 +49,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'When am I charged?',
     answer:
-      'You pay at checkout. The monthly box bills today and then each month until you cancel. Each charge covers one crate. The gift crate, the premium gift crate, and the 3-month and 6-month gifts are a single charge.',
+      'You pay at checkout. The Hennepin Box, The State Box, and the Superior Box each bill today and then each month until you cancel. Each charge covers one crate.',
   },
   {
     id: 'cancel',
@@ -80,17 +80,17 @@ export const faq: readonly FaqItem[] = [
   },
   {
     id: 'gifts-renew',
-    group: 'Gifts',
-    question: 'Do gift crates renew?',
+    group: 'Boxes',
+    question: 'Do the boxes renew?',
     answer:
-      'No. The gift crate, the premium gift crate, the 3-month gift, and the 6-month gift are one-time payments. They don’t start a subscription.',
+      'Yes. The Hennepin Box, The State Box, and the Superior Box each bill monthly until you skip or cancel.',
   },
   {
     id: 'gift-address',
-    group: 'Gifts',
-    question: 'Can I ship a gift to someone else?',
+    group: 'Boxes',
+    question: 'Can I ship a box to someone else?',
     answer:
-      'Yes. At checkout, enter their shipping address in the lower 48. If you want a note in the crate, email us after you order and we’ll tell you if we can include one.',
+      'Yes. At checkout, enter their shipping address in the lower 48. The subscription still bills monthly until it is canceled. If you want a note in the crate, email us after you order and we’ll tell you if we can include one.',
   },
   {
     id: 'allergens',

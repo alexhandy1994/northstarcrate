@@ -11,6 +11,7 @@ import {
   type SubStatus,
   type Subscription,
 } from './model';
+import { getProduct } from '../../config/products';
 import { buildDemo } from './seed';
 
 export interface Overview {
@@ -346,7 +347,8 @@ export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<stri
       (object.billing_reason !== 'subscription_create' && object.billing_reason !== 'subscription_cycle')) return false;
   const details = record(record(object.parent).subscription_details);
   const metadata = record(details.metadata);
-  if (metadata.product_id !== 'monthly' || !/^sub_[A-Za-z0-9_]+$/.test(str(details.subscription))) return false;
+  const kind = metadata.product_id === 'monthly' || metadata.product_id === 'gift' || metadata.product_id === 'gift-premium' ? metadata.product_id : null;
+  if (!kind || !/^sub_[A-Za-z0-9_]+$/.test(str(details.subscription))) return false;
   const id = str(object.id);
   const customerId = str(object.customer);
   if (!/^in_[A-Za-z0-9_]+$/.test(id) || !/^cus_[A-Za-z0-9_]+$/.test(customerId)) return false;
@@ -367,7 +369,7 @@ export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<stri
   const store = getStore(env);
   await store.upsertCustomer({ id: customerId, email, name: buyer, phone, createdAt: created });
   await store.upsertOrder({
-    id, customerId, email, kind: 'monthly', status: notes ? 'issue' : 'new', amountCents: object.amount_paid,
+    id, customerId, email, kind, status: notes ? 'issue' : 'new', amountCents: object.amount_paid,
     buyerName: buyer, recipientName: recipient, line1: address?.line1 ?? '', line2: address?.line2 ?? '',
     city: address?.city ?? '', state: address?.state ?? '', postalCode: address?.postalCode ?? '',
     phone, cycle: cycle ?? '', carrier: '', trackingNumber: '', notes, createdAt: created, shippedAt: '',
@@ -376,7 +378,8 @@ export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<stri
 }
 
 export async function ingestStripeSubscription(env: NorthstarEnv, object: Record<string, unknown>): Promise<void> {
-  if (!env.DB || record(object.metadata).product_id !== 'monthly') return;
+  const productId = record(object.metadata).product_id;
+  if (!env.DB || (productId !== 'monthly' && productId !== 'gift' && productId !== 'gift-premium')) return;
   const id = typeof object.id === 'string' ? object.id : '';
   const customerId = typeof object.customer === 'string' ? object.customer : '';
   if (!id || !customerId) return;
@@ -386,7 +389,8 @@ export async function ingestStripeSubscription(env: NorthstarEnv, object: Record
   const item = Array.isArray(items) ? record(items[0]) : {};
   const end = stripeDate(item.current_period_end ?? object.current_period_end)?.toISOString() || '';
   const created = typeof object.created === 'number' ? new Date(object.created * 1000).toISOString() : new Date().toISOString();
-  await getStore(env).upsertSubscription({ id, customerId, status, priceCents: 5500, currentPeriodEnd: end, createdAt: created });
+  const priceCents = getProduct(typeof productId === 'string' ? productId : '')?.amountCents ?? 0;
+  await getStore(env).upsertSubscription({ id, customerId, status, priceCents, currentPeriodEnd: end, createdAt: created });
 }
 
 export async function ingestSignup(env: NorthstarEnv, email: string, source: string): Promise<void> {

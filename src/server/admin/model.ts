@@ -77,9 +77,9 @@ export function trackingUrl(carrier: string, trackingNumber: string): string {
 }
 
 export function kindLabel(kind: OrderKind): string {
-  if (kind === 'monthly') return 'Monthly box';
-  if (kind === 'gift') return 'Gift crate';
-  if (kind === 'gift-premium') return 'Premium gift crate';
+  if (kind === 'monthly') return 'Hennepin Box';
+  if (kind === 'gift') return 'The State Box';
+  if (kind === 'gift-premium') return 'Superior Box';
   if (kind === 'gift-3') return '3-month gift';
   return '6-month gift';
 }

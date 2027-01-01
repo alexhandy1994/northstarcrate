@@ -7,7 +7,7 @@ import CheckoutForm from './CheckoutForm.astro';
   {
     products.map((product) => (
       <article class:list={['price-card', product.id === 'monthly' && 'is-featured']} id={product.id}>
-        {product.id === 'monthly' && <p class="ribbon">The monthly crate</p>}
+        <p class="ribbon">Ships every month</p>
         <h3 data-cms={`box.${product.id}.name`}>{product.name}</h3>
         <p class="amount">{formatPrice(product.amountCents)}</p>
         <p class="cadence">{cadenceLabel(product)}{product.shippingIncluded ? ' · shipping included' : ''}</p>
