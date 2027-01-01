@@ -449,6 +449,14 @@ textarea { min-height: 140px; resize: vertical; }
 .hp { position: absolute; left: -9999px; }
 
 .page-hero { padding: 2.4rem 0 0.4rem; }
+.contact-section { padding-top: 1.75rem; padding-bottom: 4rem; }
+.contact-grid { gap: 2rem; }
+.contact-aside { padding-top: 1.25rem; }
+.contact-aside h2 + p { margin-bottom: 0.7rem; }
+.contact-aside h2:not(:first-child) { margin-top: 1.6rem; }
+@media (max-width: 719px) {
+  .contact-aside { padding-top: 0.25rem; }
+}
 .page-hero h1 { max-width: 16ch; }
 .prose { max-width: 44rem; }
 .prose h2 { font-size: 1.7rem; margin-top: 2rem; }
