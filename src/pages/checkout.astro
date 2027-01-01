@@ -75,6 +75,10 @@ import { STATE_OPTIONS } from '../server/shipping';
           <div id="address-element"></div>
           <div id="manual-address">
             <div class="field">
+              <label for="recipient-name">Recipient name</label>
+              <input id="recipient-name" name="recipientName" autocomplete="shipping name" maxlength="80" />
+            </div>
+            <div class="field">
               <label for="line1">Street address</label>
               <input id="line1" name="line1" autocomplete="shipping address-line1" required maxlength="120" />
             </div>

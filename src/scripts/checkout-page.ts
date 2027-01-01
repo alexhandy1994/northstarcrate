@@ -21,8 +21,19 @@ let useManualAddress = true;
 let signedInEmail = '';
 let addressMounted = false;
 let addressReady = false;
-let addressRemounted = false;
 let paymentMounted = false;
+const checkoutAppearance = {
+  theme: 'stripe' as const,
+  variables: {
+    colorPrimary: '#081c30',
+    colorBackground: '#ffffff',
+    colorText: '#081c30',
+    colorDanger: '#9b2c2c',
+    fontFamily: 'Plus Jakarta Sans, Segoe UI, sans-serif',
+    borderRadius: '16px',
+    spacingUnit: '4px',
+  },
+};
 
 function boot(): void {
   const app = document.getElementById('checkout-app');
@@ -122,76 +133,89 @@ async function mountElements(item: CatalogProduct): Promise<void> {
     mode: item.billing === 'subscription' ? 'subscription' : 'payment',
     amount: item.amountCents,
     currency: 'usd',
-    appearance: {
-      theme: 'stripe',
-      variables: {
-        colorPrimary: '#081c30',
-        colorBackground: '#ffffff',
-        colorText: '#081c30',
-        colorDanger: '#9b2c2c',
-        fontFamily: 'Plus Jakarta Sans, Segoe UI, sans-serif',
-        borderRadius: '16px',
-        spacingUnit: '4px',
-      },
-    },
-  });
-  // Keep shipping in a separate Elements group: the server validates and sets it
-  // on the PaymentIntent, so confirmation must not try to overwrite it.
-  const addressElements = stripe.elements();
-  addressElement = addressElements.create('address', {
-    mode: 'shipping',
-    allowedCountries: ['US'],
-    defaultValues: { address: { country: 'US' } },
+    appearance: checkoutAppearance,
   });
   paymentElement = elements.create('payment', { layout: 'tabs' });
-  const status = document.getElementById('address-status');
-  addressElement.on('ready', () => {
-    addressReady = true;
-    if (status) status.hidden = true;
-    applyRecipientName();
-    window.setTimeout(remountClippedAddress, 450);
-  });
+  useManualAddress = false;
+  setManualAddressEnabled(false);
   const current = document.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.panel;
   if (current === 'shipping' || current === 'payment') mountVisibleElements(current);
-  useManualAddress = false;
+}
+
+function recipientName(): string {
+  const sameName = document.getElementById('same-name');
+  const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
+  if (useContactName) return contactValues().name;
+  return valueOf('recipient-name');
+}
+
+function setManualAddressEnabled(enabled: boolean): void {
   const manual = document.getElementById('manual-address');
-  if (manual) manual.hidden = true;
+  if (manual) manual.hidden = !enabled;
   document.querySelectorAll('#manual-address input, #manual-address select').forEach((field) => {
-    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
-      field.required = false;
-      field.disabled = true;
-    }
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
+    field.disabled = !enabled;
+    field.required = enabled && field.id !== 'line2' && field.id !== 'recipient-name';
   });
 }
 
 function applyRecipientName(): void {
+  const manualName = document.getElementById('recipient-name');
+  if (manualName instanceof HTMLInputElement && !manualName.disabled) {
+    const sameName = document.getElementById('same-name');
+    const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
+    if (useContactName) manualName.value = contactValues().name;
+  }
   if (!addressElement || !addressMounted || !addressReady) return;
-  const sameName = document.getElementById('same-name');
-  const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
   addressElement.update({
-    defaultValues: { name: useContactName ? contactValues().name : '', address: { country: 'US' } },
+    defaultValues: { name: recipientName(), address: { country: 'US' } },
   });
 }
 
-function remountClippedAddress(): void {
-  if (!addressElement || !addressMounted || addressRemounted) return;
+function fallbackIfAddressClipped(): void {
+  if (useManualAddress || !addressMounted) return;
   const iframe = document.querySelector('#address-element iframe');
-  if (!(iframe instanceof HTMLIFrameElement) || iframe.getBoundingClientRect().height >= 220) return;
-  addressRemounted = true;
-  addressReady = false;
-  addressElement.unmount();
+  if (iframe instanceof HTMLIFrameElement && iframe.getBoundingClientRect().height >= 220) return;
+  useManualAddress = true;
+  addressElement?.unmount();
   addressMounted = false;
-  requestAnimationFrame(() => {
-    if (!addressElement) return;
-    addressElement.mount('#address-element');
-    addressMounted = true;
+  addressReady = false;
+  const host = document.getElementById('address-element');
+  if (host) host.hidden = true;
+  const status = document.getElementById('address-status');
+  if (status) status.hidden = true;
+  setManualAddressEnabled(true);
+  applyRecipientName();
+}
+
+function ensureAddressElement(): void {
+  if (!stripe || addressElement || useManualAddress) return;
+  // Keep shipping in a separate Elements group: the server validates and sets it
+  // on the PaymentIntent, so confirmation must not try to overwrite it.
+  // Create it only after the shipping panel is visible so Stripe can size the form.
+  const addressElements = stripe.elements({ appearance: checkoutAppearance });
+  addressElement = addressElements.create('address', {
+    mode: 'shipping',
+    allowedCountries: ['US'],
+    defaultValues: { name: recipientName(), address: { country: 'US' } },
+  });
+  addressElement.on('ready', () => {
+    addressReady = true;
+    const status = document.getElementById('address-status');
+    if (status) status.hidden = true;
+    window.setTimeout(fallbackIfAddressClipped, 800);
   });
 }
 
 function mountVisibleElements(step: Step): void {
-  if (step === 'shipping' && addressElement && !addressMounted) {
-    addressElement.mount('#address-element');
-    addressMounted = true;
+  if (step === 'shipping' && !useManualAddress) {
+    ensureAddressElement();
+    if (addressElement && !addressMounted) {
+      const host = document.getElementById('address-element');
+      if (host) host.hidden = false;
+      addressElement.mount('#address-element');
+      addressMounted = true;
+    }
   }
   if (step === 'payment' && paymentElement && !paymentMounted) {
     paymentElement.mount('#payment-element');
@@ -340,6 +364,7 @@ async function readAddress(): Promise<AddressFields | null> {
     };
   }
   return {
+    name: recipientName() || contactValues().name,
     line1: valueOf('line1'),
     line2: valueOf('line2'),
     city: valueOf('city'),
