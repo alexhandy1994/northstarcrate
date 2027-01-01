@@ -7,11 +7,11 @@ export function studioPage(csrf: string): Response {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edit the site · Northstar</title>
   <style>
-    body { margin: 0; font-family: "Segoe UI", sans-serif; color: #001830; background: #fff8ee; }
-    header { display: flex; gap: 1rem; align-items: center; padding: .7rem 1rem; background: #001830; color: #fff8ee; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; color: #344e41; background: #faf9f4; }
+    header { display: flex; gap: 1rem; align-items: center; padding: .7rem 1rem; background: #344e41; color: #faf9f4; }
     header p { margin: 0; flex: 1; font-size: .95rem; }
-    a { color: #fca800; }
-    button { background: #fca800; color: #001830; font-weight: 700; border: 0; min-height: 44px; padding: .5rem 1rem; cursor: pointer; }
+    a { color: #3a5a40; }
+    button { background: #588157; color: #fff; font-weight: 700; border: 0; min-height: 44px; padding: .5rem 1rem; cursor: pointer; }
     iframe { width: 100%; height: calc(100vh - 64px); border: 0; background: white; }
   </style>
 </head>
@@ -34,7 +34,7 @@ export function studioPage(csrf: string): Response {
       doc.querySelectorAll('[data-cms]').forEach((el) => {
         el.contentEditable = 'true';
         el.spellcheck = true;
-        el.style.outline = '1px dashed #fca800';
+        el.style.outline = '1px dashed #588157';
         el.style.outlineOffset = '4px';
         el.style.cursor = 'text';
       });

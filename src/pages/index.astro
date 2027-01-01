@@ -11,35 +11,6 @@ import { formatPrice, getProduct } from '../config/products';
 import { site } from '../config/site';
 
 const monthly = getProduct('monthly')!;
-const otherBoxes = ['gift', 'gift-premium'].map((id) => getProduct(id)!);
-const reasons = [
-  {
-    image: '/images/why-away.jpg',
-    alt: 'A ribbon-tied snack box on a windowsill, with pine trees outside.',
-    title: 'If Minnesota is far away',
-    copy: 'One crate gathers a few small makers so you do not have to order from each company.',
-  },
-  {
-    image: '/images/why-home.jpg',
-    alt: 'An open snack crate on a kitchen table beside cocoa and tea.',
-    title: 'If you want it every month',
-    copy: 'The Hennepin Box is a subscription. Skip or cancel before the next billing date.',
-  },
-  {
-    image: '/images/why-gift.jpg',
-    alt: 'An open crate packed with snacks.',
-    title: 'If you want a fuller crate',
-    copy: 'The State Box and Superior Box also ship every month. Skip or cancel before the next billing date.',
-  },
-];
-const contents = [
-  ['Granola', 'From makers in the rotation.'],
-  ['Bars', 'Small-batch chocolate and snacks.'],
-  ['Tea', 'When tea is in that month.'],
-  ['Lefse chips', 'Crispy chips from potato lefse.'],
-  ['Meat sticks', 'When a stick is in that month.'],
-  ['A drink', 'Non-alcoholic. Always.'],
-];
 ---
 
 <Base
@@ -51,7 +22,7 @@ const contents = [
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <Eyebrow text="Eden Prairie, Minnesota" cms="hero.eyebrow" />
+        <Eyebrow text="Minnesota-made · shipped to the lower 48" cms="hero.eyebrow" />
         <h1 data-cms="hero.title">Minnesota-made snacks and beverages delivered monthly.</h1>
         <p class="lede" data-cms="hero.lede">
           Delicious snacks, coffees, teas, and other beverages delivered on a month-to-month basis.
@@ -60,7 +31,7 @@ const contents = [
           <CheckoutForm product={monthly} />
           <a class="btn btn-ghost" href="#pricing">See the boxes</a>
         </div>
-        <p class="fine" data-cms="hero.fine">Charged today. After {site.shipStart}, a monthly crate ships once a month until you skip or cancel.</p>
+        <p class="fine" data-cms="hero.fine">Charged today. First crates ship {site.shipStart}, then monthly until you skip or cancel.</p>
       </div>
       <div class="hero-visual">
         <img class="hero-photo" src="/images/product-mockup.jpg" alt="An open Northstar Crate box with the logo on the front and snacks packed inside." width="1152" height="864" />
@@ -68,47 +39,75 @@ const contents = [
     </div>
   </section>
 
-  <section class="section" id="pricing">
-    <div class="wrap">
-      <Eyebrow text="The boxes" cms="boxes.eyebrow" />
-      <h2 data-cms="boxes.title">Shipping is in the price.</h2>
-      <p class="lede" data-cms="boxes.lede">Every box bills again each month. Shipping is included. First crates ship {site.shipStart}.</p>
-      <Pricing />
+  <section class="audience" id="why">
+    <div class="wrap audience-grid">
+      <article>
+        <h3 data-cms="why.0.title">If Minnesota is far away</h3>
+        <p data-cms="why.0.copy">One crate gathers a few small makers so you do not have to order from each company.</p>
+      </article>
+      <article>
+        <h3 data-cms="why.1.title">If you want it every month</h3>
+        <p data-cms="why.1.copy">The Hennepin Box is a subscription. Skip or cancel before the next billing date.</p>
+      </article>
+      <article>
+        <h3 data-cms="why.2.title">If you want a fuller crate</h3>
+        <p data-cms="why.2.copy">The State Box and Superior Box also ship every month. Skip or cancel before the next billing date.</p>
+      </article>
     </div>
   </section>
 
-  <section class="section" id="why">
+  <section class="section" id="inside">
     <div class="wrap">
-      <Eyebrow text="Why it exists" cms="why.eyebrow" />
-      <h2 data-cms="why.title">One crate, instead of five orders.</h2>
-      <div class="reason-grid">
-        {
-          reasons.map((reason, index) => (
-            <article class="reason">
-              <img src={reason.image} alt={reason.alt} width="800" height="800" />
-              <h3 data-cms={`why.${index}.title`}>{reason.title}</h3>
-              <p data-cms={`why.${index}.copy`}>{reason.copy}</p>
-            </article>
-          ))
-        }
+      <div class="section-head">
+        <Eyebrow text="What’s in the box" cms="inside.eyebrow" />
+        <h2 data-cms="inside.title">Snacks, teas, coffees, and drinks.</h2>
+        <p class="lede" data-cms="inside.lede">The mix changes. A crate does not include every maker, or the same items, every month.</p>
+      </div>
+      <div class="inside-rows">
+        <article class="inside-row">
+          <img src="/images/monthly-box.webp" alt="An illustrated assortment of packaged snacks." width="1200" height="900" />
+          <div>
+            <h3>Hennepin Box</h3>
+            <p class="fine">4–6 snacks, teas, coffees, or beverages. Shipping included.</p>
+            <ul class="plain-list">
+              <li><strong>Snacks.</strong> Granola, bars, chips, or candy from the rotation.</li>
+              <li><strong>A drink.</strong> Coffee, tea, or another non-alcoholic beverage.</li>
+              <li><strong>Packed in Eden Prairie.</strong> Food only. No alcohol.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="inside-row flip">
+          <img src="/images/fuller-crate.webp" alt="An illustrated fuller crate of snacks and a drink." width="1200" height="900" />
+          <div>
+            <h3>The State Box and Superior Box</h3>
+            <p class="fine">The State Box has 6–8 items. The Superior Box has 8–10. Both bill monthly.</p>
+            <ul class="plain-list">
+              <li><strong>More in the crate.</strong> A fuller mix than the Hennepin Box.</li>
+              <li><strong>Same monthly billing.</strong> Skip or cancel before the next billing date.</li>
+              <li><strong>Shipping included</strong> in the lower 48.</li>
+            </ul>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
   <section class="section" id="how">
     <div class="wrap">
-      <Eyebrow text="How it works" cms="how.eyebrow" />
-      <h2 data-cms="how.title">Preorder now. First ship {site.shipStart}.</h2>
+      <div class="section-head">
+        <Eyebrow text="How it works" cms="how.eyebrow" />
+        <h2 data-cms="how.title">Three simple steps.</h2>
+      </div>
       <div class="steps">
         <article class="step">
           <div class="step-num">1</div>
-          <h3 data-cms="how.1.title">Choose a plan</h3>
+          <h3 data-cms="how.1.title">Choose a box</h3>
           <p data-cms="how.1.copy">Pick the Hennepin Box, The State Box, or the Superior Box. Each one bills monthly.</p>
         </article>
         <article class="step">
           <div class="step-num">2</div>
           <h3 data-cms="how.2.title">We pack in Eden Prairie</h3>
-          <p data-cms="how.2.copy">A changing mix. A crate does not include every maker, or the same items, every month.</p>
+          <p data-cms="how.2.copy">A changing mix. First crates ship {site.shipStart}.</p>
         </article>
         <article class="step">
           <div class="step-num">3</div>
@@ -119,60 +118,63 @@ const contents = [
     </div>
   </section>
 
-  <section class="section" id="inside">
+  <section class="section pricing-band" id="pricing">
     <div class="wrap">
-      <Eyebrow text="What’s in a box" cms="inside.eyebrow" />
-      <h2 data-cms="inside.title">A rotating handful.</h2>
-      <div class="bento">
-        <article class="bento-lead">
-          <h3 data-cms="inside.lead.title">The Superior Box is The State Box, plus more.</h3>
-          <p data-cms="inside.lead.copy">It bills monthly, like the other boxes.</p>
-        </article>
-        {
-          contents.map(([title, copy], index) => (
-            <article class="tile">
-              <h3 data-cms={`inside.${index}.title`}>{title}</h3>
-              <p data-cms={`inside.${index}.copy`}>{copy}</p>
-            </article>
-          ))
-        }
+      <div class="section-head">
+        <Eyebrow text="Pricing" cms="boxes.eyebrow" />
+        <h2 data-cms="boxes.title">Simple pricing. Shipping included.</h2>
+        <p class="lede" data-cms="boxes.lede">Every box bills again each month. First crates ship {site.shipStart}.</p>
       </div>
+      <Pricing />
+    </div>
+  </section>
+
+  <section class="section" id="manage">
+    <div class="wrap">
+      <div class="section-head">
+        <Eyebrow text="Your account" />
+        <h2>Manage your subscription</h2>
+        <p class="lede">Skip a month, cancel, or update a card from the billing page. There is no separate password.</p>
+      </div>
+      <ul class="manage-list">
+        <li><strong>Skip a month</strong> Pause before the next billing date and no crate ships that month.</li>
+        <li><strong>Cancel</strong> End the subscription before the next billing date.</li>
+        <li><strong>Payment</strong> Update the card used for the monthly charge.</li>
+        <li><strong>Shipping address</strong> Email {site.email} to change where a crate is sent.</li>
+      </ul>
+      <p style="text-align:center;margin-top:2rem"><a class="btn" href="/billing">Manage billing</a></p>
     </div>
   </section>
 
   <section class="section" id="featured-makers">
     <div class="wrap">
-      <Eyebrow text="Makers" cms="makers.eyebrow" />
-      <h2 data-cms="makers.title">Companies you can look up.</h2>
-      <p class="lede" data-cms="makers.lede">Five Minnesota makers are in the rotation. Not all of them are in every crate.</p>
+      <div class="section-head">
+        <Eyebrow text="Makers" cms="makers.eyebrow" />
+        <h2 data-cms="makers.title">Companies you can look up.</h2>
+        <p class="lede" data-cms="makers.lede">Five Minnesota makers are in the rotation. Not all of them are in every crate.</p>
+      </div>
       <div class="maker-grid">
         {makers.map((maker) => <MakerCard maker={maker} />)}
       </div>
     </div>
   </section>
 
-  <section class="gift-band" id="fuller-boxes">
-    <div class="wrap split">
-      <div>
-        <img class="hero-photo" src="/images/why-gift.jpg" alt="An open crate packed with snacks." width="800" height="800" />
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <Eyebrow text="FAQ" />
+        <h2>Straight answers, up front</h2>
       </div>
-      <div>
-        <Eyebrow text="Fuller boxes" cms="gifts.eyebrow" />
-        <h2 data-cms="gifts.title">More in the crate, every month.</h2>
-        <p class="lede" data-cms="gifts.lede">The State Box and Superior Box bill monthly, the same way the Hennepin Box does. Skip or cancel before the next billing date.</p>
-        <div class="gift-actions">
-          {otherBoxes.map((product) => <CheckoutForm product={product} />)}
-        </div>
-      </div>
+      <FaqList items={homeFaq} />
+      <p style="text-align:center"><a href="/faq">All questions</a></p>
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="gift-band" id="signup-cta">
     <div class="wrap">
-      <Eyebrow text="FAQ" />
-      <h2>Before you pay.</h2>
-      <FaqList items={homeFaq} />
-      <p><a href="/faq">All questions</a></p>
+      <h2>Send a little Minnesota.</h2>
+      <p class="lede">First crates ship {site.shipStart}. Shipping is included in the lower 48.</p>
+      <a class="btn" href="#pricing">Subscribe $55</a>
     </div>
   </section>
 
