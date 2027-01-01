@@ -594,3 +594,12 @@ main { flex: 1 0 auto; }
   .inside-row.flip img { order: 2; }
   .manage-list { grid-template-columns: 1fr 1fr; }
 }
+
+.billing-page { max-width: 45rem; }
+.billing-page form > * { display: block; margin-block: 0.65rem; }
+.billing-page input { width: min(100%, 26rem); }
+.billing-page [hidden] { display: none !important; }
+.billing-plan { margin: 1.2rem 0; }
+.billing-plan .btn { margin: 0.35rem 0.5rem 0.35rem 0; }
+[data-card-input] { background: #fff; border: 1px solid #6b746f; padding: 0.85rem; border-radius: 0.4rem; }
+.text-button { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; font: inherit; }

@@ -57,7 +57,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'Can I skip or cancel?',
     answer:
-      'Yes. To skip a month, email hello@northstarcrate.com before the next billing date. To cancel future renewals or update a card, use Manage billing or email us before the next billing date. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
+      'Yes. To skip a month, email hello@northstarcrate.com before the next billing date. To cancel future renewals or update a card, sign in to your account or email us before the next billing date. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
     href: '/shipping',
     hrefLabel: 'Shipping and returns',
   },

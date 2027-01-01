@@ -190,7 +190,7 @@ describe('customer billing handoff', () => {
   it('does not enable live checkout with only Stripe keys and prices', async () => {
     const env = { STRIPE_SECRET_KEY: 'example', STRIPE_PUBLISHABLE_KEY: 'pk_live_example', STRIPE_PRICE_GIFT: 'price_example' };
     const response = await handleApi(new Request(ORIGIN + '/api/config'), env);
-    expect(await response.json()).toEqual({ configured: false, publishableKey: null });
+    expect(await response.json()).toEqual({ configured: false, publishableKey: null, accounts: false });
   });
 });
 

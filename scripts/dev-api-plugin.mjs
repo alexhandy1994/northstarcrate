@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 const KEYS = [
   'STRIPE_SECRET_KEY',
@@ -20,8 +21,30 @@ const KEYS = [
   'CF_ACCESS_AUD',
 ];
 
+function localDb() {
+  const file = path.resolve('.northstar-dev.sqlite');
+  const sqlite = new DatabaseSync(file);
+  for (const name of ['0001_admin', '0002_customer_billing', '0003_customer_accounts']) {
+    sqlite.exec(fs.readFileSync(path.resolve('migrations', name + '.sql'), 'utf8'));
+  }
+  return {
+    prepare(query) {
+      const stmt = sqlite.prepare(query);
+      const bind = (args) => ({
+        bind: (...next) => bind(next),
+        async first() { return stmt.get(...args) ?? null; },
+        async all() { return { results: stmt.all(...args) }; },
+        async run() { return stmt.run(...args); },
+      });
+      return bind([]);
+    },
+  };
+}
+
+const db = localDb();
+
 function loadEnv() {
-  const env = {};
+  const env = { DB: db };
   const file = path.resolve('.dev.vars');
   if (fs.existsSync(file)) {
     for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
@@ -40,6 +63,7 @@ function loadEnv() {
   for (const key of KEYS) {
     if (!env[key] && process.env[key]) env[key] = process.env[key];
   }
+  if (!env.BILLING_ORIGIN) env.BILLING_ORIGIN = 'http://127.0.0.1:4317';
   return env;
 }
 
@@ -108,10 +132,15 @@ export function northstarDevApi() {
         }
         try {
           const request = await toRequest(req);
+          const env = loadEnv();
+          const localOrigin = new URL(request.url).origin;
+          if (localOrigin.startsWith('http://127.0.0.1:') || localOrigin.startsWith('http://localhost:') || localOrigin.startsWith('http://[::1]:')) {
+            env.BILLING_ORIGIN = localOrigin.startsWith('http://[::1]:') ? localOrigin.replace('http://[::1]:', 'http://localhost:') : localOrigin;
+          }
           const mod = await server.ssrLoadModule(pathname.startsWith('/admin') ? adminEntry : apiEntry);
           const response = pathname.startsWith('/admin')
-            ? await mod.handleAdmin(request, loadEnv())
-            : await mod.handleApi(request, loadEnv());
+            ? await mod.handleAdmin(request, env)
+            : await mod.handleApi(request, env);
           if (pathname === '/admin/studio' && request.method === 'POST' && response.status === 200) {
             const cms = await server.ssrLoadModule(cmsEntry);
             const content = cms.memoryContent();

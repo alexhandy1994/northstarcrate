@@ -54,7 +54,7 @@ Logo files live in `public/images/makers/`. Paths and alt text are in `src/data/
 | `POST /api/shipping` | Rejects Alaska, Hawaii, Puerto Rico, territories, and APO, FPO, or DPO addresses |
 | `POST /api/checkout/prepare` | Creates a PaymentIntent (gifts) or an incomplete Subscription (monthly box) |
 | `POST /api/payment-status` | Verifies the PaymentIntent client secret and returns a minimal status |
-| `/api/billing/*` | On-site email sign-in, subscription status, cancellation, and secure card updates |
+| `/api/billing/*` | Account sign-in, checkout signup, subscription status, cancellation, and secure card updates |
 | `POST /api/webhook` | Verifies Stripe signatures and stores a fulfillment record |
 | `POST /api/subscribe` | Saves an email signup |
 | `POST /api/contact` | Saves a contact message |
@@ -92,7 +92,7 @@ Cloudflare’s newer Astro adapter targets Workers. This repo stays on Pages on 
 
 1. Add `northstarcrate.com` to this Cloudflare account if it isn’t already (domain registration or a nameserver change).
 2. Open the Pages project → **Custom domains** → set up `northstarcrate.com`.
-3. Add `www.northstarcrate.com`. `public/_redirects` sends it to `https://northstarcrate.com`. Pages will provision the certificate. Billing sign-in accepts both hosts, and the email link always opens the apex.
+3. Add `www.northstarcrate.com`. `public/_redirects` sends it to `https://northstarcrate.com`. Pages will provision the certificate. Account sign-in accepts both hosts, and a password link always opens the apex.
 4. Wait until the domain shows as active before you create the live Stripe webhook. Preview URLs (`*.pages.dev`) are fine for sandbox payments.
 
 ### KV for signups, messages, and orders
@@ -155,11 +155,12 @@ Apple Pay and Google Pay appear inside the Payment Element when Stripe has the d
 
 The embedded checkout does not currently accept promotion codes.
 
-### Customer billing on Northstar Crate
+### Customer accounts on Northstar Crate
 
-1. Run `migrations/0002_customer_billing.sql` after `0001_admin.sql` in both isolated D1 databases.
-2. Verify the sender domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and configure the three billing variables above. Use a sending-only key, and leave email link tracking disabled for sign-in links. Use a stable HTTPS preview URL for sandbox testing and set its exact origin in Preview. Do not commit any key.
-3. After completing a sandbox subscription and receiving its invoice and subscription webhooks, open `/billing` using that checkout email. Confirm the on-site one-time link, update the card, schedule cancellation at period end, then sign out. Customers stay on Northstar Crate; only the embedded card component and any bank-required verification go to the payment processor. Card details do not reach the site’s server.
+1. Run `migrations/0002_customer_billing.sql` and `migrations/0003_customer_accounts.sql` after `0001_admin.sql` in both isolated D1 databases.
+2. Set `BILLING_ORIGIN` to this environment’s exact HTTPS origin. Checkout creates the account, and `/billing` signs the customer in with that email and password.
+3. For password setup and reset, verify the sender domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and configure `BILLING_EMAIL_FROM` and `BILLING_EMAIL_API_KEY`. Use a sending-only key, and leave email link tracking disabled. Use a stable HTTPS preview URL for sandbox testing and set its exact origin in Preview. Do not commit any key.
+4. After completing a sandbox subscription, open `/billing` and sign in with the checkout email and password. Update the card, schedule cancellation at period end, then sign out. Customers stay on Northstar Crate; only the embedded card component and any bank-required verification go to the payment processor. Card details do not reach the site’s server.
 
 Refunds and billing history are not part of this page. Existing charges are not automatically refunded when canceling a future renewal.
 
@@ -203,7 +204,7 @@ Use Stripe’s test card `4242 4242 4242 4242`, any future expiry, and any CVC. 
 - Only after sandbox sign-off, configure Production with matching live Stripe keys, all four prices, webhook secret, on-site billing email settings, restricted Cloudflare Access, and both storage bindings. The site will not start live payments without these prerequisites. Preview uses sandbox keys and isolated storage.
 - `NORTHSTAR_KV` is bound in Production, and a test signup shows up in KV.
 - Signed sandbox events return 200, D1 contains the expected orders, and private admin access works. Confirm the charge and shipment calendar, prepaid gift tracking, and the refund-to-packing procedure before accepting orders.
-- On-site email sign-in, cancellation, and card updates have been verified in the sandbox.
+- Checkout account creation, password sign-in, cancellation, and card updates have been verified in the sandbox.
 - Maker logos in `public/images/makers/` are the ones you want to launch with.
 - A lawyer has replaced the privacy and terms placeholders.
 - `northstarcrate.com` is the Pages custom domain and `www` redirects to it.
@@ -227,6 +228,7 @@ Without D1, the desk shows a labeled demo dataset so you can click through filte
 npx wrangler d1 create northstar-crate
 npx wrangler d1 execute northstar-crate --remote --file=migrations/0001_admin.sql
 npx wrangler d1 execute northstar-crate --remote --file=migrations/0002_customer_billing.sql
+npx wrangler d1 execute northstar-crate --remote --file=migrations/0003_customer_accounts.sql
 ```
 
 In the Pages project, add a D1 binding named `DB`. Redeploy after the binding exists.

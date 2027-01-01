@@ -1,4 +1,5 @@
-import { handleBilling } from './billing';
+import { billingConfigured } from './billing-config';
+import { handleBilling, requireCheckoutSession } from './billing';
 import { site } from '../config/site';
 import { getProduct, products } from '../config/products';
 import {
@@ -61,7 +62,7 @@ export async function handleConfig(request: Request, env: NorthstarEnv): Promise
   if (request.method !== 'GET') return methodNotAllowed('GET');
   const key = publishableKey(env);
   const configured = !!key && products.some((product) => checkoutConfigured(env, product));
-  return json({ configured, publishableKey: configured ? key : null });
+  return json({ configured, publishableKey: configured ? key : null, accounts: billingConfigured(env) });
 }
 
 export async function handleShippingCheck(request: Request): Promise<Response> {
@@ -93,6 +94,8 @@ export async function handlePrepare(request: Request, env: NorthstarEnv): Promis
   if (!checkoutConfigured(env, product)) {
     return json({ configured: false, code: 'not_configured', message: NOT_CONFIGURED_MESSAGE });
   }
+  const account = await requireCheckoutSession(request, env, payer.email);
+  if (account) return account;
   const key = idempotencyKey(request);
   const created =
     product.billing === 'subscription'

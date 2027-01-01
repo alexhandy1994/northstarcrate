@@ -14,9 +14,11 @@ let elements: StripeElements | null = null;
 let addressElement: StripeAddressElement | null = null;
 let paymentElement: StripePaymentElement | null = null;
 let configured = false;
+let accounts = false;
 let publishableKey = '';
 let product: CatalogProduct | null = null;
 let useManualAddress = true;
+let signedInEmail = '';
 
 function boot(): void {
   const app = document.getElementById('checkout-app');
@@ -86,8 +88,9 @@ function paintSummary(item: CatalogProduct): void {
 async function loadConfig(): Promise<void> {
   try {
     const response = await fetch('/api/config', { headers: { accept: 'application/json' } });
-    const data = (await response.json()) as { configured?: boolean; publishableKey?: string | null };
+    const data = (await response.json()) as { configured?: boolean; publishableKey?: string | null; accounts?: boolean };
     configured = Boolean(data.configured && data.publishableKey);
+    accounts = Boolean(data.accounts);
     publishableKey = data.publishableKey || '';
   } catch {
     configured = false;
@@ -98,6 +101,7 @@ async function loadConfig(): Promise<void> {
     const status = document.getElementById('address-status');
     if (status) status.hidden = true;
   }
+  await loadAccount();
 }
 
 async function mountElements(item: CatalogProduct): Promise<void> {
@@ -188,12 +192,44 @@ function note(step: Step, message: string, isError = true): void {
   }
 }
 
-function contactValues(): { name: string; email: string; phone: string } {
+function contactValues(): { name: string; email: string; phone: string; password: string; confirm: string } {
   return {
     name: valueOf('buyer-name'),
     email: valueOf('buyer-email'),
     phone: valueOf('buyer-phone'),
+    password: valueOf('buyer-password'),
+    confirm: valueOf('buyer-password-confirm'),
   };
+}
+
+function paintAccount(email: string, name: string): void {
+  signedInEmail = email;
+  const banner = document.getElementById('checkout-signed-in');
+  const fields = document.querySelector<HTMLElement>('[data-account-fields]');
+  const emailField = document.getElementById('buyer-email');
+  const nameField = document.getElementById('buyer-name');
+  if (emailField instanceof HTMLInputElement && email) emailField.value = email;
+  if (nameField instanceof HTMLInputElement && name && !nameField.value) nameField.value = name;
+  if (banner) {
+    banner.hidden = !email;
+    banner.textContent = email ? `Signed in as ${email}. This checkout will use that account.` : '';
+  }
+  if (fields) fields.hidden = Boolean(email);
+}
+
+async function loadAccount(): Promise<void> {
+  if (!accounts) {
+    const fields = document.querySelector<HTMLElement>('[data-account-fields]');
+    if (fields) fields.hidden = true;
+    return;
+  }
+  try {
+    const response = await fetch('/api/billing/session', { headers: { accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+    const data = (await response.json()) as { signedIn?: boolean; email?: string; name?: string };
+    if (data.signedIn && data.email) paintAccount(data.email, data.name || '');
+  } catch {
+    /* Checkout can still create the account on the contact step. */
+  }
 }
 
 function valueOf(id: string): string {
@@ -201,12 +237,39 @@ function valueOf(id: string): string {
   return field instanceof HTMLInputElement || field instanceof HTMLSelectElement ? field.value.trim() : '';
 }
 
-function continueContact(): void {
+async function continueContact(): Promise<void> {
   const contact = contactValues();
   const digits = contact.phone.replace(/\D/g, '');
   if (contact.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) || digits.length < 10) {
     note('contact', 'Add your name, a real email address, and a phone number.');
     return;
+  }
+  if (accounts && signedInEmail !== contact.email.toLowerCase()) {
+    if (contact.password.length < 10) {
+      note('contact', 'Create a password with at least 10 characters, or sign in with an existing account.');
+      return;
+    }
+    if (!contact.confirm || contact.password !== contact.confirm) {
+      note('contact', 'The password confirmation doesn’t match.');
+      return;
+    }
+    const response = await fetch('/api/billing/checkout-account', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        name: contact.name,
+        email: contact.email,
+        password: contact.password,
+        confirm: contact.confirm || contact.password,
+      }),
+    });
+    const data = (await response.json()) as { message?: string; email?: string };
+    if (!response.ok) {
+      note('contact', data.message || 'Could not open that account.');
+      return;
+    }
+    paintAccount(data.email || contact.email.toLowerCase(), contact.name);
   }
   note('contact', '');
   const sameName = document.getElementById('same-name');
@@ -297,6 +360,7 @@ async function pay(): Promise<void> {
     const contact = contactValues();
     const response = await fetch('/api/checkout/prepare', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'content-type': 'application/json',
         accept: 'application/json',

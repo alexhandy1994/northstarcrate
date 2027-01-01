@@ -32,19 +32,32 @@ import { STATE_OPTIONS } from '../server/shipping';
 
         <form class="panel checkout-panel" data-panel="contact" hidden>
           <h2 tabindex="-1">Your contact details</h2>
-          <p>We’ll use this for the receipt and for delivery questions.</p>
+          <p>We’ll use this for the receipt, delivery questions, and your account.</p>
+          <p class="fine" id="checkout-signed-in" hidden></p>
           <div class="field">
             <label for="buyer-name">Full name</label>
             <input id="buyer-name" name="name" autocomplete="name" required maxlength="80" />
           </div>
           <div class="field">
             <label for="buyer-email">Email</label>
-            <input id="buyer-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+            <input id="buyer-email" name="email" type="email" autocomplete="username" required maxlength="254" />
           </div>
           <div class="field">
             <label for="buyer-phone">Phone</label>
             <input id="buyer-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(612) 555-0134" />
             <p class="fine">Required so we can reach you about delivery.</p>
+          </div>
+          <div data-account-fields>
+            <div class="field">
+              <label for="buyer-password">Password</label>
+              <input id="buyer-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" />
+              <p class="fine">At least 10 characters. You’ll use this email and password to sign in and manage the subscription.</p>
+            </div>
+            <div class="field">
+              <label for="buyer-password-confirm">Confirm password</label>
+              <input id="buyer-password-confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" />
+            </div>
+            <p class="fine">Already have an account? Enter that email and password here, or <a href="/billing">sign in</a> first.</p>
           </div>
           <p class="form-note" data-step-note="contact" role="alert"></p>
           <div class="checkout-nav">
@@ -101,7 +114,7 @@ import { STATE_OPTIONS } from '../server/shipping';
             <p><strong>Due today:</strong> <span id="due-today"></span>, shipping included.</p>
             <p><strong>Next charge:</strong> the same amount, one month from today, then monthly until you cancel.</p>
             <p><strong>First crate:</strong> ships in February 2027. This first charge covers that crate.</p>
-            <p>Cancel before the next billing date from <a href="/billing">Manage billing</a> or by emailing hello@northstarcrate.com. Canceling stops future charges. It does not automatically refund a charge that already went through.</p>
+            <p>Cancel before the next billing date by signing in to <a href="/billing">your account</a> or by emailing hello@northstarcrate.com. Canceling stops future charges. It does not automatically refund a charge that already went through.</p>
             <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
           </div>
           <div id="payment-demo" class="callout" hidden>

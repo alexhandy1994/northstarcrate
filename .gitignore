@@ -4,6 +4,7 @@ dist/
 .wrangler/
 .dev.vars
 .cms-content.json
+.northstar-dev.sqlite
 .env
 .env.*
 !.env.example

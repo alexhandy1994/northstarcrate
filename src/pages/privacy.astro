@@ -20,7 +20,7 @@ import { site } from '../config/site';
       <ul>
         <li>Email address, if you join the signup list, plus the page you signed up from.</li>
         <li>Name, email, and message, if you use the contact form.</li>
-        <li>Checkout details: name, email, phone, and shipping address, so we can pack and ship the crate.</li>
+        <li>Checkout details: name, email, phone, shipping address, and a password for your account, so we can pack the crate and let you sign in later.</li>
         <li>Payment records from Stripe: email, product, amount, and the shipping city, state, and postal code used for the order.</li>
       </ul>
       <h2>Payment</h2>
@@ -29,7 +29,7 @@ import { site } from '../config/site';
       </p>
       <h2>Where it lives</h2>
       <p>
-        Signups, contact messages, and order records are stored with our website host, Cloudflare. Stripe stores the payment and the checkout details it needs to charge the subscription. Billing sign-in links are sent by email.
+        Signups, contact messages, account records, and order records are stored with our website host, Cloudflare. Passwords are stored as a hash, not as the password itself. Stripe stores the payment and the checkout details it needs to charge the subscription. A one-time email is sent only if you ask to set or reset a password.
       </p>
       <h2>How we use it</h2>
       <p>To ship crates, reply to you, manage a subscription, and send the notes you asked for. We don’t sell personal information.</p>
@@ -38,7 +38,7 @@ import { site } from '../config/site';
       <h2>Your requests</h2>
       <p>Email {site.email} to ask what we have, or to correct or delete a signup or message. We’ll reply within 2 business days.</p>
       <h2>Cookies</h2>
-      <p>This site does not run an advertising cookie. Stripe may set cookies needed for the payment form on this site.</p>
+      <p>This site does not run an advertising cookie. After you sign in, a cookie keeps you signed in to your account. Stripe may set cookies needed for the payment form on this site.</p>
     </div>
   </section>
 </Base>
