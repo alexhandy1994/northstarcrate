@@ -13,15 +13,16 @@ import { STATE_OPTIONS } from '../server/shipping';
     </div>
   </section>
   <section class="section" id="checkout-app" hidden>
+    <div class="wrap">
+      <ol class="stepper" aria-label="Checkout steps">
+        <li data-step-tab="summary">1 Summary</li>
+        <li data-step-tab="contact">2 Contact</li>
+        <li data-step-tab="shipping">3 Shipping</li>
+        <li data-step-tab="payment">4 Payment</li>
+      </ol>
+    </div>
     <div class="wrap checkout-layout">
       <div>
-        <ol class="stepper" aria-label="Checkout steps">
-          <li data-step-tab="summary">1 Summary</li>
-          <li data-step-tab="contact">2 Contact</li>
-          <li data-step-tab="shipping">3 Shipping</li>
-          <li data-step-tab="payment">4 Payment</li>
-        </ol>
-
         <div class="panel checkout-panel" data-panel="summary">
           <h2 tabindex="-1">Order summary</h2>
           <p id="summary-copy"></p>

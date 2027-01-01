@@ -525,9 +525,9 @@ main { flex: 1 0 auto; }
   .hero-grid { grid-template-columns: 1fr 1fr; gap: 3.5rem; }
   .checkout-layout { grid-template-columns: 1.4fr 0.8fr; }
   .summary-aside { position: sticky; top: calc(var(--header-offset) + 1rem); }
+  .price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1100px) {
-  .price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .maker-grid { grid-template-columns: repeat(6, 1fr); }
   .maker-card { grid-column: span 2; }
   .maker-card:nth-child(4) { grid-column: 2 / span 2; }

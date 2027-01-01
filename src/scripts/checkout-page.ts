@@ -158,10 +158,20 @@ async function mountElements(item: CatalogProduct): Promise<void> {
   });
 }
 
+function applyRecipientName(): void {
+  if (!addressElement || !addressMounted) return;
+  const sameName = document.getElementById('same-name');
+  const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
+  addressElement.update({
+    defaultValues: { name: useContactName ? contactValues().name : '', address: { country: 'US' } },
+  });
+}
+
 function mountVisibleElements(step: Step): void {
   if (step === 'shipping' && addressElement && !addressMounted) {
     addressElement.mount('#address-element');
     addressMounted = true;
+    applyRecipientName();
   }
   if (step === 'payment' && paymentElement && !paymentMounted) {
     paymentElement.mount('#payment-element');
@@ -286,12 +296,8 @@ async function continueContact(): Promise<void> {
     paintAccount(data.email || contact.email.toLowerCase(), contact.name);
   }
   note('contact', '');
-  const sameName = document.getElementById('same-name');
-  const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
-  if (addressElement) {
-    addressElement.update({ defaultValues: { name: useContactName ? contact.name : '', address: { country: 'US' } } });
-  }
   showStep('shipping');
+  applyRecipientName();
 }
 
 async function readAddress(): Promise<AddressFields | null> {
