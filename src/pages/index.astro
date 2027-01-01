@@ -22,7 +22,7 @@ const monthly = getProduct('monthly')!;
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <Eyebrow text="Minnesota-made · shipped to the lower 48" cms="hero.eyebrow" />
+        <p class="hero-pill"><span data-cms="hero.eyebrow">Minnesota-made</span><span class="hero-pill-rest">Food and non-alcoholic drinks only</span></p>
         <h1 data-cms="hero.title">Minnesota-made snacks and beverages delivered monthly.</h1>
         <p class="lede" data-cms="hero.lede">
           Delicious snacks, coffees, teas, and other beverages delivered on a month-to-month basis.
@@ -31,10 +31,12 @@ const monthly = getProduct('monthly')!;
           <CheckoutForm product={monthly} />
           <a class="btn btn-ghost" href="#pricing">See the boxes</a>
         </div>
-        <p class="fine" data-cms="hero.fine">Charged today. First crates ship {site.shipStart}, then monthly until you skip or cancel.</p>
+        <p class="hero-note" data-cms="hero.fine">Charged today. First crates ship {site.shipStart}, then monthly until you skip or cancel. Shipping is included in the lower 48.</p>
       </div>
       <div class="hero-visual">
-        <img class="hero-photo" src="/images/product-mockup.jpg" alt="An open Northstar Crate box with the logo on the front and snacks packed inside." width="1152" height="864" />
+        <div class="hero-card">
+          <img src="/images/hero-crate.jpg" alt="An open Northstar Crate on a wooden table, packed with snacks, sweets, and a maker card." width="1400" height="933" />
+        </div>
       </div>
     </div>
   </section>
@@ -77,7 +79,7 @@ const monthly = getProduct('monthly')!;
           </div>
         </article>
         <article class="inside-row flip">
-          <img src="/images/fuller-crate.webp" alt="An illustrated fuller crate of snacks and a drink." width="1200" height="900" />
+          <img src="/images/product-mockup.jpg" alt="An open Northstar Crate box with the logo on the front and snacks packed inside." width="1152" height="864" />
           <div>
             <h3>The State Box and Superior Box</h3>
             <p class="fine">The State Box has 6–8 items. The Superior Box has 8–10. Both bill monthly.</p>

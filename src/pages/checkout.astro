@@ -4,12 +4,12 @@ import Eyebrow from '../components/Eyebrow.astro';
 import { STATE_OPTIONS } from '../server/shipping';
 ---
 
-<Base title="Checkout" description="Preorder a Northstar Crate. Shipping is limited to the lower 48." noindex>
+<Base title="Checkout" description="Subscribe to a Northstar Crate. Shipping is limited to the lower 48." noindex>
   <section class="page-hero">
     <div class="wrap">
       <Eyebrow text="Checkout" />
       <h1 id="checkout-title">Your crate</h1>
-      <p class="lede" id="checkout-missing" hidden>Pick a box from the <a href="/shop">shop</a>, then come back here to preorder it.</p>
+      <p class="lede" id="checkout-missing" hidden>Pick a box from the <a href="/shop">shop</a>, then come back here to subscribe.</p>
     </div>
   </section>
   <section class="section" id="checkout-app" hidden>
@@ -105,7 +105,7 @@ import { STATE_OPTIONS } from '../server/shipping';
         </div>
       </div>
       <aside class="panel summary-aside" aria-label="Order summary">
-        <p class="kicker" id="aside-kicker">Preorder</p>
+        <p class="kicker" id="aside-kicker">Subscription</p>
         <h2 id="aside-name"></h2>
         <p class="amount" id="aside-price"></p>
         <p id="aside-cadence"></p>
