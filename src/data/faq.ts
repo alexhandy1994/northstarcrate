@@ -49,7 +49,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'When am I charged?',
     answer:
-      'You pay at checkout. The Hennepin Box, The State Box, and the Superior Box each bill today and then each month until you cancel. Each charge covers one crate.',
+      'You are charged at checkout. The next charge is one month later, then monthly on that schedule until you cancel. Each charge covers one crate. The first crate ships in February 2027.',
   },
   {
     id: 'cancel',
@@ -57,7 +57,7 @@ export const faq: readonly FaqItem[] = [
     home: true,
     question: 'Can I skip or cancel?',
     answer:
-      'Yes. Email hello@northstarcrate.com before the next billing date to skip a month or cancel. You can also cancel future renewals from Manage billing on our website. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
+      'Yes. To skip a month, email hello@northstarcrate.com before the next billing date. To cancel future renewals or update a card, use Manage billing or email us before the next billing date. Canceling stops future charges. It does not automatically refund a charge that already went through. A replacement crate doesn’t change your billing date.',
     href: '/shipping',
     hrefLabel: 'Shipping and returns',
   },

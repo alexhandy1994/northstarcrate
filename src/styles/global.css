@@ -9,7 +9,7 @@
   --navy-deep: #051322;
   --gold: #fbb018;
   --gold-deep: #e09600;
-  --sky: #3d9be0;
+  --sky: #1b699e;
   --sky-wash: #eaf5fc;
   --focus: #3d9be0;
   --font-display: "Outfit", "Segoe UI", sans-serif;
@@ -272,6 +272,13 @@ p { margin: 0 0 0.9rem; }
   box-shadow: 0 24px 50px rgba(8, 28, 48, 0.12);
 }
 .hero-card img { width: 100%; height: auto; border-radius: 1.5rem; display: block; }
+.hero-caption { margin: 0.7rem 0.4rem 0.3rem; color: var(--ink-soft); font-size: 0.88rem; }
+#address-element:not(:empty) { min-height: 16rem; }
+.price-card .btn { white-space: normal; text-align: center; }
+.address-status { color: var(--ink-soft); }
+.pay-commitment { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--cream); }
+.pay-commitment p { margin: 0 0 0.45rem; }
+.pay-commitment p:last-child { margin: 0; }
 .hero-grid { display: grid; gap: 2rem; align-items: center; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0.75rem; }
 .eyebrow {
@@ -527,7 +534,11 @@ main { flex: 1 0 auto; }
   .dock { transition: none; }
 }
 
-[id] { scroll-margin-top: calc(var(--header-offset) + 0.75rem); }
+[id], .checkout-panel h2, .stepper { scroll-margin-top: calc(var(--header-offset) + 1.25rem); }
+.checkout-panel h2:focus { outline: none; }
+.form-note:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+.same-name { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; margin: 0 0 0.8rem; }
+.same-name input { width: auto; min-height: 0; }
 .maker-grid.below { margin-top: 1.5rem; }
 
 .section-head { text-align: center; margin-bottom: 2.5rem; }

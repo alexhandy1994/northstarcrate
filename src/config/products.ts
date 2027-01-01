@@ -63,14 +63,15 @@ export const products = [
   {
     id: 'gift-premium',
     name: 'Superior Box',
-    summary: 'More than The State Box. Billed monthly.',
+    summary: 'The largest monthly crate. Shipping included.',
     amountCents: 9900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
     shippingIncluded: true,
     highlights: [
-      'Everything in The State Box',
       'Charged today, then monthly',
+      'Shipping included in the lower 48',
+      'First crate ships February 2027',
       'Skip or cancel before the next billing date',
       'Includes 8–10 snacks, teas, coffees, or beverages',
     ],
@@ -96,8 +97,7 @@ export function formatPrice(cents: number): string {
 
 export function checkoutLabel(product: CatalogProduct): string {
   const price = formatPrice(product.amountCents);
-  if (product.id === 'monthly') return 'Subscribe $55';
-  return `Subscribe · ${price}`;
+  return `Subscribe to ${product.name} · ${price}/mo`;
 }
 
 export function cadenceLabel(product: CatalogProduct): string {

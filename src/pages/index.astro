@@ -29,20 +29,23 @@ const monthly = getProduct('monthly')!;
         </p>
         <div class="hero-actions">
           <CheckoutForm product={monthly} />
-          <a class="btn btn-ghost" href="#pricing">See the boxes</a>
+          <a class="btn btn-ghost" href="#pricing">Compare boxes</a>
         </div>
-        <p class="hero-note" data-cms="hero.fine">Charged today. First crates ship {site.shipStart}, then monthly until you skip or cancel. Shipping is included in the lower 48.</p>
+        <p class="hero-note" data-cms="hero.fine">Hennepin Box is $55 a month and includes 4–6 items. Charged today. First crates ship {site.shipStart}, then monthly until you skip or cancel. Shipping is included in the lower 48.</p>
       </div>
       <div class="hero-visual">
         <div class="hero-card">
-          <img src="/images/hero-crate.jpg" alt="An open Northstar Crate on a wooden table, packed with snacks, sweets, and a maker card." width="1400" height="933" />
+          <img src="/images/hero-crate.jpg" alt="Example photo of an open crate packed with snacks, sweets, and a maker card. The first shipment may differ." width="1400" height="933" />
+          <p class="hero-caption">Example photo. The mix changes, and a crate does not include every maker.</p>
         </div>
       </div>
     </div>
   </section>
 
   <section class="audience" id="why">
-    <div class="wrap audience-grid">
+    <div class="wrap">
+      <h2 class="sr">Who a crate is for</h2>
+    <div class="audience-grid">
       <article>
         <h3 data-cms="why.0.title">If Minnesota is far away</h3>
         <p data-cms="why.0.copy">One crate gathers a few small makers so you do not have to order from each company.</p>
@@ -55,6 +58,7 @@ const monthly = getProduct('monthly')!;
         <h3 data-cms="why.2.title">If you want a fuller crate</h3>
         <p data-cms="why.2.copy">The State Box and Superior Box also ship every month. Skip or cancel before the next billing date.</p>
       </article>
+    </div>
     </div>
   </section>
 
@@ -136,12 +140,12 @@ const monthly = getProduct('monthly')!;
       <div class="section-head">
         <Eyebrow text="Your account" />
         <h2>Manage your subscription</h2>
-        <p class="lede">Skip a month, cancel, or update a card from the billing page. There is no separate password.</p>
+        <p class="lede">Update a card or cancel renewals from the billing page. To skip a month, email us before the next billing date.</p>
       </div>
       <ul class="manage-list">
-        <li><strong>Skip a month</strong> Pause before the next billing date and no crate ships that month.</li>
-        <li><strong>Cancel</strong> End the subscription before the next billing date.</li>
-        <li><strong>Payment</strong> Update the card used for the monthly charge.</li>
+        <li><strong>Skip a month</strong> Email {site.email} before the next billing date. No crate ships that month.</li>
+        <li><strong>Cancel</strong> Stop future renewals from Manage billing, or email us before the next billing date.</li>
+        <li><strong>Payment</strong> Update the card used for the monthly charge on Manage billing.</li>
         <li><strong>Shipping address</strong> Email {site.email} to change where a crate is sent.</li>
       </ul>
       <p style="text-align:center;margin-top:2rem"><a class="btn" href="/billing">Manage billing</a></p>

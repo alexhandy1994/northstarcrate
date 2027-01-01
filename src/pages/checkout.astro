@@ -23,15 +23,15 @@ import { STATE_OPTIONS } from '../server/shipping';
         </ol>
 
         <div class="panel checkout-panel" data-panel="summary">
-          <h2>Order summary</h2>
+          <h2 tabindex="-1">Order summary</h2>
           <p id="summary-copy"></p>
           <ul id="summary-points"></ul>
-          <p class="fine">Charged today. The first crate ships in February 2027.</p>
+          <p class="fine">Charged today, then monthly on this date. The first crate ships in February 2027. Shipping is included. Cancel before the next billing date to stop the next charge.</p>
           <button class="btn" type="button" data-next="contact">Continue</button>
         </div>
 
         <form class="panel checkout-panel" data-panel="contact" hidden>
-          <h2>Who’s this for?</h2>
+          <h2 tabindex="-1">Your contact details</h2>
           <p>We’ll use this for the receipt and for delivery questions.</p>
           <div class="field">
             <label for="buyer-name">Full name</label>
@@ -44,8 +44,9 @@ import { STATE_OPTIONS } from '../server/shipping';
           <div class="field">
             <label for="buyer-phone">Phone</label>
             <input id="buyer-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(612) 555-0134" />
+            <p class="fine">Required so we can reach you about delivery.</p>
           </div>
-          <p class="form-note" data-step-note="contact"></p>
+          <p class="form-note" data-step-note="contact" role="alert"></p>
           <div class="checkout-nav">
             <button class="btn btn-ghost" type="button" data-next="summary">Back</button>
             <button class="btn" type="submit">Continue</button>
@@ -53,8 +54,10 @@ import { STATE_OPTIONS } from '../server/shipping';
         </form>
 
         <form class="panel checkout-panel" data-panel="shipping" hidden>
-          <h2>Where should it go?</h2>
+          <h2 tabindex="-1">Recipient’s shipping address</h2>
           <p>Lower 48 only. Alaska, Hawaii, Puerto Rico, and APO, FPO, or DPO addresses are declined before payment.</p>
+          <label class="same-name"><input id="same-name" type="checkbox" checked /> Use my contact name as the recipient name</label>
+          <p class="address-status" id="address-status">Loading the address form…</p>
           <div id="address-element"></div>
           <div id="manual-address">
             <div class="field">
@@ -83,7 +86,7 @@ import { STATE_OPTIONS } from '../server/shipping';
               </div>
             </div>
           </div>
-          <p class="form-note" data-step-note="shipping"></p>
+          <p class="form-note" data-step-note="shipping" role="alert"></p>
           <div class="checkout-nav">
             <button class="btn btn-ghost" type="button" data-next="contact">Back</button>
             <button class="btn" type="submit">Continue to payment</button>
@@ -91,13 +94,20 @@ import { STATE_OPTIONS } from '../server/shipping';
         </form>
 
         <div class="panel checkout-panel" data-panel="payment" hidden>
-          <h2>Payment</h2>
-          <p id="payment-intro">Card, Apple Pay, and Google Pay show up here when this browser and Stripe allow them. Card numbers stay with Stripe.</p>
+          <h2 tabindex="-1">Payment</h2>
+          <p id="payment-intro">Choose a payment method below. Card numbers stay with Stripe. Link is optional.</p>
           <div id="payment-element"></div>
+          <div class="pay-commitment" id="pay-commitment">
+            <p><strong>Due today:</strong> <span id="due-today"></span>, shipping included.</p>
+            <p><strong>Next charge:</strong> the same amount, one month from today, then monthly until you cancel.</p>
+            <p><strong>First crate:</strong> ships in February 2027. This first charge covers that crate.</p>
+            <p>Cancel before the next billing date from <a href="/billing">Manage billing</a> or by emailing hello@northstarcrate.com. Canceling stops future charges. It does not automatically refund a charge that already went through.</p>
+            <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+          </div>
           <div id="payment-demo" class="callout" hidden>
             <p><strong>Checkout isn’t configured.</strong> Add the Stripe publishable key, restricted key, and price IDs to take a real payment. You can still finish this preview. No card is charged.</p>
           </div>
-          <p class="form-note" data-step-note="payment"></p>
+          <p class="form-note" data-step-note="payment" role="alert"></p>
           <div class="checkout-nav">
             <button class="btn btn-ghost" type="button" data-next="shipping">Back</button>
             <button class="btn" type="button" id="pay-button"><span>Pay</span></button>

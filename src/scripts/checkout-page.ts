@@ -78,7 +78,9 @@ function paintSummary(item: CatalogProduct): void {
   if (price) price.textContent = formatPrice(item.amountCents);
   if (cadence) cadence.textContent = `${cadenceLabel(item)} · shipping included`;
   const pay = document.querySelector('#pay-button span');
-  if (pay) pay.textContent = item.billing === 'subscription' ? `Start monthly · ${formatPrice(item.amountCents)}` : `Pay ${formatPrice(item.amountCents)}`;
+  if (pay) pay.textContent = item.billing === 'subscription' ? `Subscribe & pay ${formatPrice(item.amountCents)} today` : `Pay ${formatPrice(item.amountCents)}`;
+  const due = document.getElementById('due-today');
+  if (due) due.textContent = formatPrice(item.amountCents);
 }
 
 async function loadConfig(): Promise<void> {
@@ -91,7 +93,11 @@ async function loadConfig(): Promise<void> {
     configured = false;
   }
   if (configured && product) await mountElements(product);
-  else useManualAddress = true;
+  else {
+    useManualAddress = true;
+    const status = document.getElementById('address-status');
+    if (status) status.hidden = true;
+  }
 }
 
 async function mountElements(item: CatalogProduct): Promise<void> {
@@ -99,6 +105,8 @@ async function mountElements(item: CatalogProduct): Promise<void> {
   if (!stripe) {
     configured = false;
     useManualAddress = true;
+    const status = document.getElementById('address-status');
+    if (status) status.hidden = true;
     return;
   }
   elements = stripe.elements({
@@ -108,11 +116,11 @@ async function mountElements(item: CatalogProduct): Promise<void> {
     appearance: {
       theme: 'stripe',
       variables: {
-        colorPrimary: '#0c5ed4',
-        colorBackground: '#f8fbff',
-        colorText: '#17233a',
-        colorDanger: '#c81e45',
-        fontFamily: 'Atkinson Hyperlegible, Segoe UI, sans-serif',
+        colorPrimary: '#081c30',
+        colorBackground: '#ffffff',
+        colorText: '#081c30',
+        colorDanger: '#9b2c2c',
+        fontFamily: 'Plus Jakarta Sans, Segoe UI, sans-serif',
         borderRadius: '16px',
         spacingUnit: '4px',
       },
@@ -129,6 +137,10 @@ async function mountElements(item: CatalogProduct): Promise<void> {
   paymentElement = elements.create('payment', { layout: 'tabs' });
   addressElement.mount('#address-element');
   paymentElement.mount('#payment-element');
+  const status = document.getElementById('address-status');
+  addressElement.on('ready', () => {
+    if (status) status.hidden = true;
+  });
   useManualAddress = false;
   const manual = document.getElementById('manual-address');
   if (manual) manual.hidden = true;
@@ -150,6 +162,9 @@ function showStep(step: Step): void {
     tab.classList.toggle('is-current', on);
     tab.setAttribute('aria-current', on ? 'step' : 'false');
   });
+  const heading = document.querySelector<HTMLElement>(`[data-panel="${step}"] h2`);
+  heading?.focus();
+  heading?.scrollIntoView({ block: 'start' });
   if (step === 'payment') preparePaymentCopy();
 }
 
@@ -167,6 +182,10 @@ function note(step: Step, message: string, isError = true): void {
   if (!el) return;
   el.textContent = message;
   el.classList.toggle('is-error', isError && message.length > 0);
+  if (message && isError) {
+    el.tabIndex = -1;
+    el.focus();
+  }
 }
 
 function contactValues(): { name: string; email: string; phone: string } {
@@ -190,8 +209,10 @@ function continueContact(): void {
     return;
   }
   note('contact', '');
+  const sameName = document.getElementById('same-name');
+  const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
   if (addressElement) {
-    addressElement.update({ defaultValues: { name: contact.name, address: { country: 'US' } } });
+    addressElement.update({ defaultValues: { name: useContactName ? contact.name : '', address: { country: 'US' } } });
   }
   showStep('shipping');
 }

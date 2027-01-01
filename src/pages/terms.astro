@@ -4,41 +4,40 @@ import Eyebrow from '../components/Eyebrow.astro';
 import { site } from '../config/site';
 ---
 
-<Base title="Terms" description="Placeholder terms for Northstar Crate preorders. Have a lawyer review them before launch.">
+<Base title="Terms" description="Terms for Northstar Crate monthly subscriptions, shipping, skipping, and canceling.">
   <section class="page-hero">
     <div class="wrap">
       <Eyebrow text="Terms" />
       <h1>Terms of use</h1>
-      <p class="lede">Draft dated December 4, 2026.</p>
+      <p class="lede">Last updated January 1, 2027.</p>
     </div>
   </section>
   <section class="section">
     <div class="wrap prose">
-      <aside class="callout">
-        <p><strong>Placeholder.</strong> These terms describe how preorders work today. They are not a complete contract and not legal advice. Have a lawyer add warranty, liability, and dispute language before launch.</p>
-      </aside>
       <h2>The company</h2>
-      <p>The site is run by {site.legalName}, {site.city}, {site.region}.</p>
-      <h2>Preorders</h2>
+      <p>The site is run by {site.legalName}, {site.city}, {site.region}. Email {site.email}.</p>
+      <h2>Subscriptions</h2>
       <p>
-        You pay at checkout. The first shipping month is {site.shipStart}. The Hennepin Box, The State Box, and the Superior Box each ship once a month and bill once a month until you cancel.
+        The Hennepin Box, The State Box, and the Superior Box are monthly subscriptions. You are charged at checkout. The next charge is one month later, then monthly on that same schedule, until you cancel. Each charge covers one crate. Shipping to the lower 48 is included in the price shown. Checkout does not add a separate shipping charge.
+      </p>
+      <h2>First shipment</h2>
+      <p>
+        The first crates ship in {site.shipStart}. A subscription started before that month still has its first crate in {site.shipStart}. If that first shipping month slips, we will email subscribers with the new date. You can cancel before the next billing date, and you can email us about a charge for a crate that has not shipped.
       </p>
       <h2>Shipping</h2>
       <p>
-        We ship to the lower 48. The prices shown include that shipping. Damage, loss, wrong addresses, and food returns are covered on the <a href="/shipping">shipping & returns</a> page.
+        We ship to the lower 48. Damage, loss, wrong addresses, and food returns are covered on the <a href="/shipping">shipping & returns</a> page.
       </p>
       <h2>Skipping and canceling</h2>
       <p>
-        Email {site.email} before the next billing date to skip a month or cancel. Canceling stops future charges. It doesn’t automatically refund a charge that already went through. If you need help with a preorder before it ships, email us.
+        To skip a month, email {site.email} before the next billing date. To cancel future renewals, use <a href="/billing">Manage billing</a> or email us before the next billing date. Canceling stops future charges. It does not automatically refund a charge that already went through. If you need help with a subscription before the first crate ships, email us.
       </p>
       <h2>Prices</h2>
-      <p>The price on the site is the price for a new order that day. If we change it, the site will say so. A subscription keeps the Stripe price from the checkout unless we email you about a change.</p>
+      <p>The price on the site is the price for a new subscription that day. If we change it, the site will say so. A subscription keeps the Stripe price from checkout unless we email you about a change.</p>
       <h2>Food</h2>
-      <p>Read each maker’s label for allergens. We can’t promise an allergen-free crate. Drinks in the crate are non-alcoholic.</p>
-      <h2>Still to be written by a lawyer</h2>
-      <p>
-        Warranties, limits on liability, and how disputes are handled. A reasonable draft would name Minnesota law, and a lawyer should decide whether that’s the right clause.
-      </p>
+      <p>The mix changes. A crate does not include every maker, or the same items, every month. Read each maker’s label for allergens. We can’t promise an allergen-free crate. Drinks in the crate are non-alcoholic.</p>
+      <h2>Contact</h2>
+      <p>Questions about these terms: {site.email}. We reply within 2 business days.</p>
     </div>
   </section>
 </Base>
