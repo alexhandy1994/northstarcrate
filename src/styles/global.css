@@ -569,6 +569,8 @@ main { flex: 1 0 auto; }
 .plain-list li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--sky); }
 .plain-list strong { color: var(--ink); }
 .manage-list { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1.2rem 2rem; }
+.manage-action, .center-link { text-align: center; }
+.manage-action { margin-top: 2rem; }
 .manage-list strong { display: block; color: var(--ink); }
 .manage-list li { color: var(--ink-soft); }
 .steps .step { text-align: center; background: transparent; border: 0; padding: 0; }
