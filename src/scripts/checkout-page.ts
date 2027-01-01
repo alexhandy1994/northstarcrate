@@ -20,6 +20,8 @@ let product: CatalogProduct | null = null;
 let useManualAddress = true;
 let signedInEmail = '';
 let addressMounted = false;
+let addressReady = false;
+let addressRemounted = false;
 let paymentMounted = false;
 
 function boot(): void {
@@ -57,6 +59,7 @@ function boot(): void {
     if (panel === 'contact') void continueContact();
     if (panel === 'shipping') void continueShipping();
   });
+  document.getElementById('same-name')?.addEventListener('change', () => applyRecipientName());
   showStep('summary');
 }
 
@@ -143,7 +146,10 @@ async function mountElements(item: CatalogProduct): Promise<void> {
   paymentElement = elements.create('payment', { layout: 'tabs' });
   const status = document.getElementById('address-status');
   addressElement.on('ready', () => {
+    addressReady = true;
     if (status) status.hidden = true;
+    applyRecipientName();
+    window.setTimeout(remountClippedAddress, 450);
   });
   const current = document.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.panel;
   if (current === 'shipping' || current === 'payment') mountVisibleElements(current);
@@ -159,7 +165,7 @@ async function mountElements(item: CatalogProduct): Promise<void> {
 }
 
 function applyRecipientName(): void {
-  if (!addressElement || !addressMounted) return;
+  if (!addressElement || !addressMounted || !addressReady) return;
   const sameName = document.getElementById('same-name');
   const useContactName = !(sameName instanceof HTMLInputElement) || sameName.checked;
   addressElement.update({
@@ -167,11 +173,25 @@ function applyRecipientName(): void {
   });
 }
 
+function remountClippedAddress(): void {
+  if (!addressElement || !addressMounted || addressRemounted) return;
+  const iframe = document.querySelector('#address-element iframe');
+  if (!(iframe instanceof HTMLIFrameElement) || iframe.getBoundingClientRect().height >= 220) return;
+  addressRemounted = true;
+  addressReady = false;
+  addressElement.unmount();
+  addressMounted = false;
+  requestAnimationFrame(() => {
+    if (!addressElement) return;
+    addressElement.mount('#address-element');
+    addressMounted = true;
+  });
+}
+
 function mountVisibleElements(step: Step): void {
   if (step === 'shipping' && addressElement && !addressMounted) {
     addressElement.mount('#address-element');
     addressMounted = true;
-    applyRecipientName();
   }
   if (step === 'payment' && paymentElement && !paymentMounted) {
     paymentElement.mount('#payment-element');
@@ -191,8 +211,10 @@ function showStep(step: Step): void {
     tab.setAttribute('aria-current', on ? 'step' : 'false');
   });
   const heading = document.querySelector<HTMLElement>(`[data-panel="${step}"] h2`);
-  heading?.focus();
-  heading?.scrollIntoView({ block: 'start' });
+  requestAnimationFrame(() => {
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start' });
+  });
   if (step === 'payment') preparePaymentCopy();
 }
 
