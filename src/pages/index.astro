@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import CheckoutForm from '../components/CheckoutForm.astro';
-import SuperiorFeature from '../components/SuperiorFeature.astro';
 import Pricing from '../components/Pricing.astro';
 import FaqList from '../components/FaqList.astro';
 import MakerCard from '../components/MakerCard.astro';
@@ -36,8 +35,8 @@ const monthly = getProduct('monthly')!;
       </div>
       <div class="hero-visual">
         <div class="hero-card">
-          <img src="/images/hero-crate.jpg" alt="Example photo of an open crate packed with snacks, sweets, and a maker card. The first shipment may differ." width="1400" height="933" />
-          <p class="hero-caption">Example photo. The mix changes, and a crate does not include every maker.</p>
+          <img src="/images/hennepin-box.jpg" alt="Example mockup of an open Hennepin Box. The first shipment may differ." width="1024" height="768" />
+          <p class="hero-caption">Example of a Hennepin Box. The mix changes, and a crate does not include every maker.</p>
         </div>
       </div>
     </div>
@@ -70,36 +69,25 @@ const monthly = getProduct('monthly')!;
         <h2 data-cms="inside.title">Snacks, teas, coffees, and drinks.</h2>
         <p class="lede" data-cms="inside.lede">The mix changes. A crate does not include every maker, or the same items, every month.</p>
       </div>
-      <div class="inside-rows">
-        <article class="inside-row">
-          <img src="/images/monthly-box.webp" alt="An illustrated assortment of packaged snacks." width="1200" height="900" />
-          <div>
-            <h3>Hennepin Box</h3>
-            <p class="fine">4–6 snacks, teas, coffees, or beverages. Shipping included.</p>
-            <ul class="plain-list">
-              <li><strong>Snacks.</strong> Granola, bars, chips, or candy from the rotation.</li>
-              <li><strong>A drink.</strong> Coffee, tea, or another non-alcoholic beverage.</li>
-              <li><strong>Packed in Eden Prairie.</strong> Food only. No alcohol.</li>
-            </ul>
-          </div>
+      <div class="box-gallery">
+        <article>
+          <img src="/images/hennepin-box.jpg" alt="Example mockup of an open Hennepin Box." width="1024" height="768" />
+          <h3>Hennepin Box</h3>
+          <p>4–6 snacks, teas, coffees, or beverages.</p>
         </article>
-        <article class="inside-row flip">
-          <img src="/images/product-mockup.jpg" alt="An open Northstar Crate box with the logo on the front and snacks packed inside." width="1152" height="864" />
-          <div>
-            <h3>The State Box and Superior Box</h3>
-            <p class="fine">The State Box has 6–8 items. The Superior Box has 8–10. Both bill monthly.</p>
-            <ul class="plain-list">
-              <li><strong>More in the crate.</strong> A fuller mix than the Hennepin Box.</li>
-              <li><strong>Same monthly billing.</strong> Skip or cancel before the next billing date.</li>
-              <li><strong>Shipping included</strong> in the lower 48.</li>
-            </ul>
-          </div>
+        <article>
+          <img src="/images/state-box.jpg" alt="Example mockup of an open State Box." width="1024" height="768" />
+          <h3>The State Box</h3>
+          <p>6–8 snacks, teas, coffees, or beverages.</p>
+        </article>
+        <article>
+          <img src="/images/superior-box.jpg" alt="Example mockup of an open Superior Box." width="1024" height="768" />
+          <h3>Superior Box</h3>
+          <p>8–10 snacks, teas, coffees, or beverages.</p>
         </article>
       </div>
     </div>
   </section>
-
-  <SuperiorFeature />
 
   <section class="section" id="how">
     <div class="wrap">

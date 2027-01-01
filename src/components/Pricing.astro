@@ -7,6 +7,7 @@ import CheckoutForm from './CheckoutForm.astro';
   {
     products.map((product) => (
       <article class:list={['price-card', product.id === 'monthly' && 'is-featured']} id={product.id}>
+        <img class="price-photo" src={product.image} alt={product.imageAlt} width="1024" height="768" />
         <p class="ribbon">{product.id === 'monthly' ? 'Start here' : 'Ships every month'}</p>
         <h3 data-cms={`box.${product.id}.name`}>{product.name}</h3>
         <p class="amount">{formatPrice(product.amountCents)}</p>

@@ -25,6 +25,8 @@ export interface Product {
   priceEnv: PriceEnv;
   shippingIncluded: boolean;
   highlights: readonly string[];
+  image: string;
+  imageAlt: string;
 }
 
 export const products = [
@@ -36,6 +38,8 @@ export const products = [
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_MONTHLY',
     shippingIncluded: true,
+    image: '/images/hennepin-box.jpg',
+    imageAlt: 'Example mockup of an open Hennepin Box with snacks and a maker card.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
@@ -52,6 +56,8 @@ export const products = [
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT',
     shippingIncluded: true,
+    image: '/images/state-box.jpg',
+    imageAlt: 'Example mockup of an open State Box with snacks, chips, and a meat stick.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
@@ -68,6 +74,8 @@ export const products = [
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
     shippingIncluded: true,
+    image: '/images/superior-box.jpg',
+    imageAlt: 'Example mockup of an open Superior Box packed with snacks, tea, and a meat stick.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',

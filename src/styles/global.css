@@ -366,6 +366,12 @@ p { margin: 0 0 0.9rem; }
 
 .price-card { display: flex; flex-direction: column; }
 .price-card { border-radius: 1.5rem; padding: 1.6rem; }
+.price-photo { width: calc(100% + 3.2rem); max-width: none; height: auto; margin: -1.6rem -1.6rem 1rem; border-radius: 1.5rem 1.5rem 0 0; aspect-ratio: 4 / 3; object-fit: cover; }
+.box-gallery { display: grid; gap: 1.25rem; }
+.box-gallery img { width: 100%; height: auto; border-radius: 1.25rem; }
+.box-gallery h3 { margin-top: 0.8rem; }
+.box-gallery p { color: var(--ink-soft); margin: 0; }
+@media (min-width: 800px) { .box-gallery { grid-template-columns: repeat(3, 1fr); } }
 .price-card.is-featured {
   background: var(--navy);
   color: #fff;
