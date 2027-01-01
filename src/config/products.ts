@@ -44,6 +44,7 @@ export const products = [
       'Shipping included in the lower 48',
       'First crate ships February 2027',
       'Skip or cancel before the next billing date',
+      'Includes 4–6 snacks, teas, coffees, or beverages',
     ],
   },
   {
@@ -59,6 +60,7 @@ export const products = [
       'Shipping included in the lower 48',
       'Ships starting February 2027',
       'Does not renew',
+      'Includes 6–8 snacks, teas, coffees, or beverages',
     ],
   },
   {
