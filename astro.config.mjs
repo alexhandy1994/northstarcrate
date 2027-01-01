@@ -11,7 +11,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/success') && !page.includes('/cancel'),
+      filter: (page) => !page.includes('/success') && !page.includes('/cancel') && !page.includes('/checkout') && !page.includes('/billing'),
     }),
   ],
   vite: {

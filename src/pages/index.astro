@@ -10,7 +10,7 @@ import { homeFaq } from '../data/faq';
 import { formatPrice, getProduct } from '../config/products';
 import { site } from '../config/site';
 
-const monthly = getProduct('monthly')!;
+const monthly = getProduct('hennepin')!;
 ---
 
 <Base
@@ -25,7 +25,7 @@ const monthly = getProduct('monthly')!;
         <p class="hero-pill"><span data-cms="hero.eyebrow">Minnesota-made</span><span class="hero-pill-rest">Food and non-alcoholic drinks only</span></p>
         <h1 data-cms="hero.title">Minnesota-made snacks and beverages delivered monthly.</h1>
         <p class="lede" data-cms="hero.lede">
-          Delicious snacks, coffees, teas, and other beverages delivered on a month-to-month basis.
+          A monthly crate for anyone who wants Minnesota snacks and drinks without ordering from each maker.
         </p>
         <div class="hero-actions">
           <CheckoutForm product={monthly} />
@@ -35,12 +35,20 @@ const monthly = getProduct('monthly')!;
       </div>
       <div class="hero-visual">
         <div class="hero-card">
-          <img src="/images/hennepin-box.jpg" alt="Example mockup of an open Hennepin Box. The first shipment may differ." width="1024" height="768" />
+          <img src="/images/hennepin-box.webp" srcset="/images/hennepin-box-640.webp 640w, /images/hennepin-box.webp 1024w" sizes="(max-width: 899px) 92vw, 520px" alt="Example mockup of an open Hennepin Box. The first shipment may differ." width="1024" height="768" />
           <p class="hero-caption">Example of a Hennepin Box. The mix changes, and a crate does not include every maker.</p>
         </div>
       </div>
     </div>
   </section>
+
+  <div class="promise-strip">
+    <div class="wrap promise-inner">
+      <p>Minnesota makers</p>
+      <p>A new mix every month</p>
+      <p>Shipping already included</p>
+    </div>
+  </div>
 
   <section class="audience" id="why">
     <div class="wrap">
@@ -69,19 +77,33 @@ const monthly = getProduct('monthly')!;
         <h2 data-cms="inside.title">Snacks, teas, coffees, and drinks.</h2>
         <p class="lede" data-cms="inside.lede">The mix changes. A crate does not include every maker, or the same items, every month.</p>
       </div>
+      <div class="taste-grid">
+        <article>
+          <h3>A little salty</h3>
+          <p>Chips, granola, and savory snacks that make an ordinary break feel like a find.</p>
+        </article>
+        <article>
+          <h3>A little sweet</h3>
+          <p>Chocolate, candy, and small treats from Minnesota makers.</p>
+        </article>
+        <article>
+          <h3>Something to sip</h3>
+          <p>Coffee, tea, and other non-alcoholic drinks for the morning or the afternoon.</p>
+        </article>
+      </div>
       <div class="box-gallery">
         <article>
-          <img src="/images/hennepin-box.jpg" alt="Example mockup of an open Hennepin Box." width="1024" height="768" />
+          <img src="/images/hennepin-box.webp" srcset="/images/hennepin-box-640.webp 640w, /images/hennepin-box.webp 1024w" sizes="(max-width: 799px) 92vw, 340px" alt="Example mockup of an open Hennepin Box." width="1024" height="768" loading="lazy" />
           <h3>Hennepin Box</h3>
           <p>4–6 snacks, teas, coffees, or beverages.</p>
         </article>
         <article>
-          <img src="/images/state-box.jpg" alt="Example mockup of an open State Box." width="1024" height="768" />
+          <img src="/images/state-box.webp" srcset="/images/state-box-640.webp 640w, /images/state-box.webp 1024w" sizes="(max-width: 799px) 92vw, 340px" alt="Example mockup of an open State Box." width="1024" height="768" loading="lazy" />
           <h3>The State Box</h3>
           <p>6–8 snacks, teas, coffees, or beverages.</p>
         </article>
         <article>
-          <img src="/images/superior-box.jpg" alt="Example mockup of an open Superior Box." width="1024" height="768" />
+          <img src="/images/superior-box.webp" srcset="/images/superior-box-640.webp 640w, /images/superior-box.webp 1024w" sizes="(max-width: 799px) 92vw, 340px" alt="Example mockup of an open Superior Box." width="1024" height="768" loading="lazy" />
           <h3>Superior Box</h3>
           <p>8–10 snacks, teas, coffees, or beverages.</p>
         </article>
@@ -153,6 +175,40 @@ const monthly = getProduct('monthly')!;
       <div class="maker-grid">
         {makers.map((maker) => <MakerCard maker={maker} />)}
       </div>
+      <p class="maker-invite">Make something in Minnesota? <a href={`mailto:${site.email}?subject=Minnesota%20maker%20inquiry`}>Tell us about it</a>.</p>
+    </div>
+  </section>
+
+  <section class="section quiz-band" id="flavor">
+    <div class="wrap quiz-card">
+      <p class="eyebrow"><span>Just for fun</span></p>
+      <h2>Find your flavor</h2>
+      <p class="lede">Three quick questions. The result is a suggestion, not a custom crate, and it does not filter allergens.</p>
+      <form class="quiz-form" data-quiz>
+        <fieldset data-quiz-step="0">
+          <legend>What do you reach for first?</legend>
+          <label><input type="radio" name="taste" value="sweet" /> Something sweet</label>
+          <label><input type="radio" name="taste" value="savory" /> Salty and savory</label>
+          <label><input type="radio" name="taste" value="mixed" /> A little of everything</label>
+        </fieldset>
+        <fieldset data-quiz-step="1" hidden>
+          <legend>What is in your favorite mug?</legend>
+          <label><input type="radio" name="sip" value="coffee" /> Coffee</label>
+          <label><input type="radio" name="sip" value="tea" /> Tea</label>
+          <label><input type="radio" name="sip" value="surprise" /> Surprise me</label>
+        </fieldset>
+        <fieldset data-quiz-step="2" hidden>
+          <legend>Who is snack time for?</legend>
+          <label><input type="radio" name="size" value="hennepin" /> Just me</label>
+          <label><input type="radio" name="size" value="state" /> Two people</label>
+          <label><input type="radio" name="size" value="superior" /> A bigger group</label>
+        </fieldset>
+        <div class="quiz-actions">
+          <button class="btn btn-ghost" type="button" data-quiz-back hidden>Back</button>
+          <button class="btn" type="button" data-quiz-next disabled>Next</button>
+        </div>
+        <div class="quiz-result" data-quiz-result hidden></div>
+      </form>
     </div>
   </section>
 

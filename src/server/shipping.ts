@@ -81,7 +81,7 @@ const BLOCKED = [
   ['AP', 'Armed Forces Pacific'],
 ] as const;
 
-export const STATE_OPTIONS: readonly { code: string; name: string }[] = [...LOWER_48, ...BLOCKED].map(([code, name]) => ({
+export const STATE_OPTIONS: readonly { code: string; name: string }[] = LOWER_48.map(([code, name]) => ({
   code,
   name,
 }));

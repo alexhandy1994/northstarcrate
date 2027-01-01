@@ -124,7 +124,7 @@ export function checkoutFormBody(product: CatalogProduct, origin: string, price:
     ['integration_identifier', integrationIdentifier(product.id)],
     [
       'custom_text[submit][message]',
-      'Preorder: your card is charged today. The first crate ships in February 2027.',
+      'Subscription: your card is charged today. The first crate ships in February 2027.',
     ],
     [
       'custom_text[shipping_address][message]',

@@ -1,5 +1,5 @@
 export type OrderStatus = 'new' | 'packed' | 'shipped' | 'delivered' | 'issue';
-export type OrderKind = 'monthly' | 'gift' | 'gift-premium' | 'gift-3' | 'gift-6';
+export type OrderKind = 'hennepin' | 'state' | 'superior' | 'monthly' | 'gift' | 'gift-premium' | 'gift-3' | 'gift-6';
 export type SubStatus = 'active' | 'canceled' | 'past_due';
 
 export interface Customer {
@@ -77,15 +77,15 @@ export function trackingUrl(carrier: string, trackingNumber: string): string {
 }
 
 export function kindLabel(kind: OrderKind): string {
-  if (kind === 'monthly') return 'Hennepin Box';
-  if (kind === 'gift') return 'The State Box';
-  if (kind === 'gift-premium') return 'Superior Box';
+  if (kind === 'hennepin' || kind === 'monthly') return 'Hennepin Box';
+  if (kind === 'state' || kind === 'gift') return 'The State Box';
+  if (kind === 'superior' || kind === 'gift-premium') return 'Superior Box';
   if (kind === 'gift-3') return 'Former 3-month box';
   return 'Former 6-month box';
 }
 
 export function isMonthlyBox(kind: OrderKind): boolean {
-  return kind === 'monthly' || kind === 'gift' || kind === 'gift-premium';
+  return kind === 'hennepin' || kind === 'state' || kind === 'superior' || kind === 'monthly' || kind === 'gift' || kind === 'gift-premium';
 }
 
 export function boxFromPrice(cents: number): string {

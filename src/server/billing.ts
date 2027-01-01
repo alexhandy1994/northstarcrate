@@ -11,6 +11,7 @@ import {
   saveAccount,
   subscriptionEmailExists,
 } from './accounts';
+import { getProduct } from '../config/products';
 import { billingConfigured, billingEmailConfigured, billingSite } from './billing-config';
 import { cleanText, isEmail, json, readFields } from './http';
 import { encodeForm, publishableKey, stripeRequest } from './stripe';
@@ -149,7 +150,7 @@ async function resetPassword(env: NorthstarEnv, request: Request, fields: Record
 async function subscription(env: NorthstarEnv, row: Row) {
   const result = await stripeRequest(env, 'subscriptions/' + row.id, { method: 'GET' });
   const productId = obj(result.json.metadata).product_id;
-  if (!result.ok || result.json.customer !== row.customer_id || (productId !== 'monthly' && productId !== 'gift' && productId !== 'gift-premium')) return null;
+  if (!result.ok || result.json.customer !== row.customer_id || !getProduct(typeof productId === 'string' ? productId : '')) return null;
   return result.json;
 }
 

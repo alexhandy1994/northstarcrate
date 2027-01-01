@@ -180,7 +180,7 @@ function memoryStore(demo: boolean, state: ReturnType<typeof buildDemo>): AdminS
       };
     },
     async gifts() {
-      return state.orders.filter((order) => order.kind === 'gift' || order.kind === 'gift-premium').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return state.orders.filter((order) => order.kind === 'state' || order.kind === 'superior' || order.kind === 'gift' || order.kind === 'gift-premium').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
     async signups() {
       return [...state.signups].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -269,8 +269,9 @@ export async function ingestStripePayment(env: NorthstarEnv, object: Record<stri
   const email = typeof object.receipt_email === 'string' ? object.receipt_email : '';
   const metadata = object.metadata && typeof object.metadata === 'object' ? (object.metadata as Record<string, unknown>) : {};
   const productId = typeof metadata.product_id === 'string' ? metadata.product_id : '';
-  if (productId !== 'gift' && productId !== 'gift-premium' && productId !== 'gift-3' && productId !== 'gift-6') return;
-  const kind = productId;
+  const product = getProduct(productId);
+  if ((!product || product.id === 'hennepin') && productId !== 'gift-3' && productId !== 'gift-6') return;
+  const kind = (product?.id ?? productId) as OrderKind;
   const shipping = object.shipping && typeof object.shipping === 'object' ? (object.shipping as Record<string, unknown>) : {};
   const address = shipping.address && typeof shipping.address === 'object' ? (shipping.address as Record<string, unknown>) : {};
   const name = typeof shipping.name === 'string' ? shipping.name : email;
@@ -348,7 +349,8 @@ export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<stri
       (object.billing_reason !== 'subscription_create' && object.billing_reason !== 'subscription_cycle')) return false;
   const details = record(record(object.parent).subscription_details);
   const metadata = record(details.metadata);
-  const kind = metadata.product_id === 'monthly' || metadata.product_id === 'gift' || metadata.product_id === 'gift-premium' ? metadata.product_id : null;
+  const product = getProduct(str(metadata.product_id));
+  const kind = product?.id ?? null;
   if (!kind || !/^sub_[A-Za-z0-9_]+$/.test(str(details.subscription))) return false;
   const id = str(object.id);
   const customerId = str(object.customer);
@@ -380,7 +382,7 @@ export async function ingestStripeInvoice(env: NorthstarEnv, object: Record<stri
 
 export async function ingestStripeSubscription(env: NorthstarEnv, object: Record<string, unknown>): Promise<void> {
   const productId = record(object.metadata).product_id;
-  if (!env.DB || (productId !== 'monthly' && productId !== 'gift' && productId !== 'gift-premium')) return;
+  if (!env.DB || !getProduct(typeof productId === 'string' ? productId : '')) return;
   const id = typeof object.id === 'string' ? object.id : '';
   const customerId = typeof object.customer === 'string' ? object.customer : '';
   if (!id || !customerId) return;
@@ -472,7 +474,7 @@ function createD1Store(db: D1Database): AdminStore {
     async packing(cycle) {
       const rows = await db.prepare(
         `SELECT orders.* FROM orders
-         WHERE orders.kind IN ('monthly', 'gift', 'gift-premium') AND orders.cycle = ?
+         WHERE orders.kind IN ('hennepin', 'state', 'superior', 'monthly', 'gift', 'gift-premium') AND orders.cycle = ?
            AND EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.customer_id = orders.customer_id AND subscriptions.status = 'active')
            AND orders.status IN ('new', 'packed')
          ORDER BY orders.state, orders.recipient_name`,
@@ -510,7 +512,7 @@ function createD1Store(db: D1Database): AdminStore {
       };
     },
     async gifts() {
-      const rows = await db.prepare(`SELECT * FROM orders WHERE kind IN ('gift', 'gift-premium') ORDER BY created_at DESC`).all<DbOrder>();
+      const rows = await db.prepare(`SELECT * FROM orders WHERE kind IN ('state', 'superior', 'gift', 'gift-premium') ORDER BY created_at DESC`).all<DbOrder>();
       return rows.results.map(mapOrder);
     },
     async signups() {

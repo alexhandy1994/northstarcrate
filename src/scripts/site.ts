@@ -57,7 +57,67 @@ function setupPage(): void {
   setupReveal();
   setupMarquee();
   setupFeatureVideo();
+  setupQuiz();
   void setupSuccess();
+}
+
+function setupQuiz(): void {
+  const form = document.querySelector<HTMLFormElement>('[data-quiz]');
+  if (!form || form.dataset.bound === '1') return;
+  form.dataset.bound = '1';
+  const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-quiz-step]')];
+  const next = form.querySelector<HTMLButtonElement>('[data-quiz-next]');
+  const back = form.querySelector<HTMLButtonElement>('[data-quiz-back]');
+  const result = form.querySelector<HTMLElement>('[data-quiz-result]');
+  let step = 0;
+  const names = ['taste', 'sip', 'size'];
+  const chosen = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value || '';
+  const paint = () => {
+    steps.forEach((fieldset, index) => {
+      fieldset.hidden = index !== step;
+    });
+    if (back) back.hidden = step === 0;
+    if (next) {
+      next.hidden = false;
+      next.disabled = !chosen(names[step] || '');
+      next.textContent = step === steps.length - 1 ? 'See a suggestion' : 'Next';
+    }
+    if (result) result.hidden = true;
+  };
+  form.addEventListener('change', paint);
+  back?.addEventListener('click', () => {
+    step = Math.max(0, step - 1);
+    paint();
+  });
+  next?.addEventListener('click', () => {
+    if (!chosen(names[step] || '')) return;
+    if (step < steps.length - 1) {
+      step += 1;
+      paint();
+      return;
+    }
+    const size = chosen('size');
+    const plan = size === 'superior'
+      ? { name: 'Superior Box', href: '/checkout?product=superior', detail: '8–10 items, $99 a month' }
+      : size === 'state'
+        ? { name: 'The State Box', href: '/checkout?product=state', detail: '6–8 items, $79 a month' }
+        : { name: 'Hennepin Box', href: '/checkout?product=hennepin', detail: '4–6 items, $55 a month' };
+    if (result) {
+      result.hidden = false;
+      result.replaceChildren();
+      const copy = document.createElement('p');
+      copy.textContent = `A good place to start is ${plan.name}: ${plan.detail}. The mix still rotates, and this quiz does not choose the products.`;
+      const link = document.createElement('a');
+      link.href = plan.href;
+      link.textContent = `Subscribe to ${plan.name}`;
+      result.append(copy, link);
+    }
+    if (next) next.hidden = true;
+    steps.forEach((fieldset) => {
+      fieldset.hidden = true;
+    });
+  });
+  paint();
 }
 
 function setupFeatureVideo(): void {

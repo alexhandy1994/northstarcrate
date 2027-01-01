@@ -58,12 +58,15 @@ afterEach(() => {
 
 describe('catalog', () => {
   it('keeps the launch prices in one place', () => {
-    expect(getProduct('monthly')?.amountCents).toBe(5500);
-    expect(getProduct('gift')?.amountCents).toBe(7900);
-    expect(getProduct('gift-premium')?.amountCents).toBe(9900);
+    expect(getProduct('hennepin')?.amountCents).toBe(5500);
+    expect(getProduct('state')?.amountCents).toBe(7900);
+    expect(getProduct('superior')?.amountCents).toBe(9900);
+    expect(getProduct('monthly')?.id).toBe('hennepin');
+    expect(getProduct('gift')?.id).toBe('state');
+    expect(getProduct('gift-premium')?.id).toBe('superior');
     expect(getProduct('gift-3')).toBeUndefined();
     expect(getProduct('gift-6')).toBeUndefined();
-    expect(getProduct('monthly')?.billing).toBe('subscription');
+    expect(getProduct('hennepin')?.billing).toBe('subscription');
     expect(products.every((product) => product.billing === 'subscription')).toBe(true);
     expect(formatPrice(5500)).toBe('$55');
     expect(formatPrice(6550)).toBe('$65.50');

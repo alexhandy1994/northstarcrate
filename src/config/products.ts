@@ -6,8 +6,8 @@
  * People who already subscribed stay on the Stripe Price they checked out
  * with until you change their subscription in Stripe.
  *
- * Gift prices are separate from the monthly price on purpose, so raising the
- * Hennepin Box does not silently change a gift.
+ * Older checkout links used monthly, gift, and gift-premium. Those names
+ * still open the same three monthly boxes.
  */
 export type BillingMode = 'subscription' | 'payment';
 
@@ -29,57 +29,66 @@ export interface Product {
   imageAlt: string;
 }
 
+const PRODUCT_ALIASES: Record<string, string> = {
+  monthly: 'hennepin',
+  gift: 'state',
+  'gift-premium': 'superior',
+};
+
 export const products = [
   {
-    id: 'monthly',
+    id: 'hennepin',
     name: 'Hennepin Box',
     summary: 'A new crate every month. Shipping included.',
     amountCents: 5500,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_MONTHLY',
     shippingIncluded: true,
-    image: '/images/hennepin-box.jpg',
+    image: '/images/hennepin-box.webp',
     imageAlt: 'Example mockup of an open Hennepin Box with snacks and a maker card.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
       'First crate ships February 2027',
+      'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
       'Includes 4–6 snacks, teas, coffees, or beverages',
     ],
   },
   {
-    id: 'gift',
+    id: 'state',
     name: 'The State Box',
     summary: 'A fuller crate every month. Shipping included.',
     amountCents: 7900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT',
     shippingIncluded: true,
-    image: '/images/state-box.jpg',
+    image: '/images/state-box.webp',
     imageAlt: 'Example mockup of an open State Box with snacks, chips, and a meat stick.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
       'First crate ships February 2027',
+      'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
       'Includes 6–8 snacks, teas, coffees, or beverages',
     ],
   },
   {
-    id: 'gift-premium',
+    id: 'superior',
     name: 'Superior Box',
     summary: 'The largest monthly crate. Shipping included.',
     amountCents: 9900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
     shippingIncluded: true,
-    image: '/images/superior-box.jpg',
+    image: '/images/superior-box.webp',
     imageAlt: 'Example mockup of an open Superior Box packed with snacks, tea, and a meat stick.',
     highlights: [
       'Charged today, then monthly',
       'Shipping included in the lower 48',
       'First crate ships February 2027',
+      'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
       'Includes 8–10 snacks, teas, coffees, or beverages',
     ],
@@ -89,8 +98,13 @@ export const products = [
 export type CatalogProduct = (typeof products)[number];
 export type ProductId = CatalogProduct['id'];
 
+export function canonicalProductId(id: string): string {
+  return PRODUCT_ALIASES[id] ?? id;
+}
+
 export function getProduct(id: string): CatalogProduct | undefined {
-  return products.find((product) => product.id === id);
+  const canonical = canonicalProductId(id);
+  return products.find((product) => product.id === canonical);
 }
 
 export function formatPrice(cents: number): string {
