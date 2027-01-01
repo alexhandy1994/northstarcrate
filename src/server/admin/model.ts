@@ -80,6 +80,17 @@ export function kindLabel(kind: OrderKind): string {
   if (kind === 'monthly') return 'Hennepin Box';
   if (kind === 'gift') return 'The State Box';
   if (kind === 'gift-premium') return 'Superior Box';
-  if (kind === 'gift-3') return '3-month gift';
-  return '6-month gift';
+  if (kind === 'gift-3') return 'Former 3-month box';
+  return 'Former 6-month box';
+}
+
+export function isMonthlyBox(kind: OrderKind): boolean {
+  return kind === 'monthly' || kind === 'gift' || kind === 'gift-premium';
+}
+
+export function boxFromPrice(cents: number): string {
+  if (cents === 7900) return 'The State Box';
+  if (cents === 9900) return 'Superior Box';
+  if (cents === 5500) return 'Hennepin Box';
+  return 'Monthly box';
 }

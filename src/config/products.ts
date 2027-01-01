@@ -96,7 +96,7 @@ export function formatPrice(cents: number): string {
 
 export function checkoutLabel(product: CatalogProduct): string {
   const price = formatPrice(product.amountCents);
-  if (product.id === 'monthly') return 'Preorder';
+  if (product.id === 'monthly') return 'Subscribe $55';
   return `Subscribe · ${price}`;
 }
 

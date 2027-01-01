@@ -140,7 +140,7 @@ async function renderAuthed(request: Request, env: NorthstarEnv, path: string, u
     return page(path, detail.customer.name, customerPage(detail.customer, detail.orders, detail.subscription), store.demo, csrf);
   }
   if (path === '/admin/subscriptions') return page(path, 'Subscriptions', subscriptionsPage(await store.subscriptions()), store.demo, csrf);
-  if (path === '/admin/gifts') return page(path, 'Gifts', giftsPage(await store.gifts()), store.demo, csrf);
+  if (path === '/admin/boxes' || path === '/admin/gifts') return page('/admin/boxes', 'State and Superior', giftsPage(await store.gifts()), store.demo, csrf);
   if (path === '/admin/signups') return page(path, 'Signups', signupsPage(await store.signups()), store.demo, csrf);
   return notFound();
 }

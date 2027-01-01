@@ -26,22 +26,23 @@ export function buildDemo(): DemoData {
     sub('sub_jonah', 'cus_jonah', 'active', '2027-01-04'),
     sub('sub_priya', 'cus_priya', 'active', '2027-01-08'),
     sub('sub_chris', 'cus_chris', 'active', '2027-01-12'),
-    sub('sub_elena', 'cus_elena', 'active', '2027-01-20'),
-    sub('sub_sam', 'cus_sam', 'active', '2027-01-18'),
-    sub('sub_ruth', 'cus_ruth', 'past_due', '2026-12-28'),
+    sub('sub_elena', 'cus_elena', 'active', '2027-01-20', 7900),
+    sub('sub_sam', 'cus_sam', 'active', '2027-01-18', 9900),
+    sub('sub_ruth', 'cus_ruth', 'past_due', '2026-12-28', 7900),
     sub('sub_ben', 'cus_ben', 'canceled', '2026-11-14'),
+    sub('sub_leah', 'cus_leah', 'active', '2027-01-22', 7900),
+    sub('sub_noah', 'cus_noah', 'active', '2027-01-24', 9900),
   ];
   const orders: Order[] = [
     box('ord_2401', customers[0], 'monthly', 'new', '2027-02', '2026-12-02', '', ''),
     box('ord_2402', customers[1], 'monthly', 'new', '2027-02', '2026-12-04', '', ''),
     box('ord_2403', customers[2], 'monthly', 'new', '2027-02', '2026-12-06', '', ''),
     box('ord_2404', customers[3], 'monthly', 'packed', '2027-02', '2026-12-08', 'Leave on the porch if we’re out.', ''),
-    box('ord_2405', customers[4], 'monthly', 'shipped', '2027-02', '2026-11-21', '', 'USPS|9400111899223194882730|2026-12-01'),
-    box('ord_2406', customers[5], 'monthly', 'issue', '2027-02', '2026-12-09', 'Granola bag arrived open. Waiting on a photo.', ''),
+    box('ord_2405', customers[4], 'gift', 'shipped', '2027-02', '2026-11-21', '', 'USPS|9400111899223194882730|2026-12-01'),
+    box('ord_2406', customers[5], 'gift-premium', 'issue', '2027-02', '2026-12-09', 'Granola bag arrived open. Waiting on a photo.', ''),
     box('ord_2311', customers[7], 'monthly', 'delivered', '2026-11', '2026-09-02', 'Canceled after this box.', 'USPS|9400111899223000111222|2026-09-06'),
-    gift('ord_2501', customers[8], 'Aunt June', '410 NW 11th Ave', '', 'Portland', 'OR', '97209', 'gift', 'new', '2026-12-01'),
-    gift('ord_2502', customers[9], 'Sam Park', '402 E 6th St', 'Apt 2', 'Des Moines', 'IA', '50309', 'gift-3', 'new', '2026-12-03'),
-    gift('ord_2503', customers[0], 'Robin Hale', '120 E Liberty St', '', 'Ann Arbor', 'MI', '48104', 'gift-6', 'packed', '2026-12-11'),
+    box('ord_2501', customers[8], 'gift', 'new', '2027-02', '2026-12-01', '', ''),
+    box('ord_2502', customers[9], 'gift-premium', 'packed', '2027-02', '2026-12-03', '', ''),
   ];
   const replacements: Replacement[] = [
     { id: 'rep_01', orderId: 'ord_2406', type: 'damaged', note: 'Granola bag split in transit. Photo received.', createdAt: '2026-12-10T15:00:00.000Z' },
@@ -62,8 +63,8 @@ function person(id: string, name: string, email: string, phone: string, createdA
   return { id, name, email, phone, createdAt: `${createdAt}T15:00:00.000Z` };
 }
 
-function sub(id: string, customerId: string, status: Subscription['status'], periodEnd: string): Subscription {
-  return { id, customerId, status, priceCents: 5500, currentPeriodEnd: `${periodEnd}T12:00:00.000Z`, createdAt: '2026-11-02T15:00:00.000Z' };
+function sub(id: string, customerId: string, status: Subscription['status'], periodEnd: string, priceCents = 5500): Subscription {
+  return { id, customerId, status, priceCents, currentPeriodEnd: `${periodEnd}T12:00:00.000Z`, createdAt: '2026-11-02T15:00:00.000Z' };
 }
 
 function box(
@@ -85,6 +86,8 @@ function box(
     cus_sam: ['306 W Superior St', '', 'Duluth', 'MN', '55802'],
     cus_ruth: ['220 E Mason St', '', 'Milwaukee', 'WI', '53202'],
     cus_ben: ['140 N 8th St', '', 'Lincoln', 'NE', '68508'],
+    cus_leah: ['18 Mainstreet', '', 'Hopkins', 'MN', '55343'],
+    cus_noah: ['900 Nicollet Mall', 'Apt 12', 'Minneapolis', 'MN', '55402'],
   };
   const [line1, line2, city, state, postalCode] = addresses[customer.id];
   const [carrier, trackingNumber, shippedOn] = ship ? ship.split('|') : ['', '', ''];
@@ -94,7 +97,7 @@ function box(
     email: customer.email,
     kind,
     status,
-    amountCents: 5500,
+    amountCents: kind === 'gift' ? 7900 : kind === 'gift-premium' ? 9900 : 5500,
     buyerName: customer.name,
     recipientName: customer.name,
     line1,
@@ -109,43 +112,5 @@ function box(
     notes,
     createdAt: `${createdOn}T15:00:00.000Z`,
     shippedAt: shippedOn ? `${shippedOn}T18:00:00.000Z` : '',
-  };
-}
-
-function gift(
-  id: string,
-  buyer: Customer,
-  recipient: string,
-  line1: string,
-  line2: string,
-  city: string,
-  state: string,
-  postalCode: string,
-  kind: Order['kind'],
-  status: Order['status'],
-  createdOn: string,
-): Order {
-  const amount = kind === 'gift' ? 7900 : kind === 'gift-premium' ? 9900 : kind === 'gift-3' ? 16500 : 33000;
-  return {
-    id,
-    customerId: buyer.id,
-    email: buyer.email,
-    kind,
-    status,
-    amountCents: amount,
-    buyerName: buyer.name,
-    recipientName: recipient,
-    line1,
-    line2,
-    city,
-    state,
-    postalCode,
-    phone: buyer.phone,
-    cycle: '2027-02',
-    carrier: '',
-    trackingNumber: '',
-    notes: '',
-    createdAt: `${createdOn}T15:00:00.000Z`,
-    shippedAt: '',
   };
 }

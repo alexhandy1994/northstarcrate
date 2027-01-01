@@ -2,6 +2,7 @@ import { normalizeAddress } from '../shipping';
 import type { D1Database, NorthstarEnv } from '../types';
 import {
   currentCycle,
+  isMonthlyBox,
   type Customer,
   type Order,
   type OrderKind,
@@ -145,7 +146,7 @@ function memoryStore(demo: boolean, state: ReturnType<typeof buildDemo>): AdminS
     async packing(cycle) {
       const active = new Set(state.subscriptions.filter((item) => item.status === 'active').map((item) => item.customerId));
       return state.orders
-        .filter((order) => order.kind === 'monthly' && order.cycle === cycle && active.has(order.customerId) && (order.status === 'new' || order.status === 'packed'))
+        .filter((order) => isMonthlyBox(order.kind) && order.cycle === cycle && active.has(order.customerId) && (order.status === 'new' || order.status === 'packed'))
         .map(toPacking);
     },
     async customers(query = '') {
@@ -179,7 +180,7 @@ function memoryStore(demo: boolean, state: ReturnType<typeof buildDemo>): AdminS
       };
     },
     async gifts() {
-      return state.orders.filter((order) => order.kind !== 'monthly').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return state.orders.filter((order) => order.kind === 'gift' || order.kind === 'gift-premium').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
     async signups() {
       return [...state.signups].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -471,7 +472,7 @@ function createD1Store(db: D1Database): AdminStore {
     async packing(cycle) {
       const rows = await db.prepare(
         `SELECT orders.* FROM orders
-         WHERE orders.kind = 'monthly' AND orders.cycle = ?
+         WHERE orders.kind IN ('monthly', 'gift', 'gift-premium') AND orders.cycle = ?
            AND EXISTS (SELECT 1 FROM subscriptions WHERE subscriptions.customer_id = orders.customer_id AND subscriptions.status = 'active')
            AND orders.status IN ('new', 'packed')
          ORDER BY orders.state, orders.recipient_name`,
@@ -509,7 +510,7 @@ function createD1Store(db: D1Database): AdminStore {
       };
     },
     async gifts() {
-      const rows = await db.prepare(`SELECT * FROM orders WHERE kind != 'monthly' ORDER BY created_at DESC`).all<DbOrder>();
+      const rows = await db.prepare(`SELECT * FROM orders WHERE kind IN ('gift', 'gift-premium') ORDER BY created_at DESC`).all<DbOrder>();
       return rows.results.map(mapOrder);
     },
     async signups() {

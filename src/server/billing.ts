@@ -89,7 +89,8 @@ async function getSession(request: Request, env: NorthstarEnv) {
 
 async function subscription(env: NorthstarEnv, row: Row) {
   const result = await stripeRequest(env, 'subscriptions/' + row.id, { method: 'GET' });
-  if (!result.ok || result.json.customer !== row.customer_id || obj(result.json.metadata).product_id !== 'monthly') return null;
+  const productId = obj(result.json.metadata).product_id;
+  if (!result.ok || result.json.customer !== row.customer_id || (productId !== 'monthly' && productId !== 'gift' && productId !== 'gift-premium')) return null;
   return result.json;
 }
 
