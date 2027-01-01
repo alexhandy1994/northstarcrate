@@ -388,7 +388,8 @@ main { flex: 1 0 auto; }
   transform: translateY(120%);
 }
 .dock.is-shown { transform: none; }
-.dock p { margin: 0; font-weight: 700; }
+.dock p { margin: 0; font-weight: 700; min-width: 0; }
+.dock .btn { flex: 0 0 auto; white-space: nowrap; }
 @media (min-width: 800px) { .dock { display: none; } }
 @media (max-width: 799px) { .has-dock { padding-bottom: 7.5rem; } }
 .dock p { font-size: 0.95rem; }
