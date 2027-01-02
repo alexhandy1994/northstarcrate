@@ -83,7 +83,7 @@ function paintSummary(item: CatalogProduct): void {
   const list = document.getElementById('summary-points');
   if (list) {
     list.replaceChildren(
-      ...item.highlights.map((highlight) => {
+      ...[...item.contents, ...item.highlights].map((highlight) => {
         const li = document.createElement('li');
         li.textContent = highlight;
         return li;

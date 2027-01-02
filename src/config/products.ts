@@ -25,6 +25,7 @@ export interface Product {
   priceEnv: PriceEnv;
   shippingIncluded: boolean;
   highlights: readonly string[];
+  contents: readonly string[];
   image: string;
   imageAlt: string;
 }
@@ -39,7 +40,7 @@ export const products = [
   {
     id: 'hennepin',
     name: 'Hennepin Box',
-    summary: 'A new crate every month. Shipping included.',
+    summary: 'Coffee, tea, chips, and other Minnesota snacks, every month.',
     amountCents: 5500,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_MONTHLY',
@@ -52,13 +53,19 @@ export const products = [
       'First crate ships February 2027',
       'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
-      'Includes 4–6 snacks, teas, coffees, or beverages',
+    ],
+    contents: [
+      '4–6 items in each crate',
+      'Coffee, tea, or another non-alcoholic drink',
+      'Chips or another salty snack',
+      'Chocolate, candy, or another sweet',
+      'The mix changes, and a crate does not include every maker',
     ],
   },
   {
     id: 'state',
     name: 'The State Box',
-    summary: 'A fuller crate every month. Shipping included.',
+    summary: 'A fuller monthly crate of coffee, tea, chips, and snacks.',
     amountCents: 7900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT',
@@ -71,13 +78,20 @@ export const products = [
       'First crate ships February 2027',
       'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
-      'Includes 6–8 snacks, teas, coffees, or beverages',
+    ],
+    contents: [
+      '6–8 items in each crate',
+      'Coffee, tea, and other non-alcoholic drinks',
+      'Chips and other salty snacks',
+      'Chocolate, candy, and other sweets',
+      'More room for snacks and drinks than the Hennepin Box',
+      'The mix changes, and a crate does not include every maker',
     ],
   },
   {
     id: 'superior',
     name: 'Superior Box',
-    summary: 'The largest monthly crate. Shipping included.',
+    summary: 'The largest monthly crate of coffee, tea, chips, and snacks.',
     amountCents: 9900,
     billing: 'subscription',
     priceEnv: 'STRIPE_PRICE_GIFT_PREMIUM',
@@ -90,7 +104,14 @@ export const products = [
       'First crate ships February 2027',
       'Monthly charges continue before that first shipment',
       'Skip or cancel before the next billing date',
-      'Includes 8–10 snacks, teas, coffees, or beverages',
+    ],
+    contents: [
+      '8–10 items in each crate',
+      'Coffee, tea, and other non-alcoholic drinks',
+      'Chips, granola, and other salty snacks',
+      'Chocolate, candy, and other sweets',
+      'The largest mix of snacks and drinks',
+      'The mix changes, and a crate does not include every maker',
     ],
   },
 ] as const satisfies readonly Product[];

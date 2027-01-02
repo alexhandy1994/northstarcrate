@@ -14,6 +14,12 @@ import CheckoutForm from './CheckoutForm.astro';
         <p class="amount">{formatPrice(product.amountCents)}</p>
         <p class="cadence">{cadenceLabel(product)}{product.shippingIncluded ? ' · shipping included' : ''}</p>
         <p data-cms={`box.${product.id}.summary`}>{product.summary}</p>
+        <p class="box-contents-label">What comes in the box</p>
+        <ul class="box-contents">
+          {product.contents.map((item, index) => (
+            <li data-cms={`box.${product.id}.content.${index}`}>{item}</li>
+          ))}
+        </ul>
         <ul>
           {product.highlights.map((item, index) => (
             <li data-cms={`box.${product.id}.point.${index}`}>{item}</li>
