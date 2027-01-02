@@ -178,7 +178,7 @@ p { margin: 0 0 0.9rem; }
   padding: 0.7rem 0.15rem;
 }
 .nav-panel a[aria-current="page"] { color: var(--sky); }
-.header-cta { display: inline-flex; min-height: 44px; padding: 0.5rem 0.9rem; }
+.header-cta { display: inline-flex; min-height: 44px; padding: 0.5rem 0.9rem; white-space: nowrap; flex: 0 0 auto; }
 
 @media (max-width: 859px) {
   .site-header.is-open .nav-panel {
@@ -202,6 +202,10 @@ p { margin: 0 0 0.9rem; }
   .logo img { height: 3.6rem; }
   :root { --header-offset: 5.75rem; }
   .wrap { width: min(1120px, calc(100% - 3rem)); }
+}
+@media (min-width: 860px) and (max-width: 1099px) {
+  .logo-text { display: none; }
+  .nav-panel a { padding-inline: 0.45rem; }
 }
 
 .btn {
@@ -449,7 +453,16 @@ textarea { min-height: 140px; resize: vertical; }
 .hp { position: absolute; left: -9999px; }
 
 .page-hero { padding: 2.4rem 0 0.4rem; }
-.contact-section { padding-top: 1.75rem; padding-bottom: 4rem; }
+.contact-section, .about-section { padding-top: 1.75rem; padding-bottom: 4rem; }
+.about-grid { display: grid; gap: 1.75rem; align-items: start; }
+.about-photo { margin: 0; }
+.about-photo img { width: 100%; height: auto; border-radius: 1.4rem; }
+.about-photo figcaption { margin-top: 0.7rem; color: var(--ink-soft); font-size: 0.95rem; }
+.about-story p { max-width: 40rem; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.4rem; }
+@media (min-width: 860px) {
+  .about-grid { grid-template-columns: 0.85fr 1.15fr; gap: 2.5rem; }
+}
 .contact-grid { gap: 2rem; }
 .contact-aside { padding-top: 1.25rem; }
 .contact-aside h2 + p { margin-bottom: 0.7rem; }

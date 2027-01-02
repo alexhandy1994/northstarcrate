@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import { site } from '../config/site';
+---
+
+<Base
+  title="About Us"
+  description="How Northstar Crate started: a freeway drive, a Minnesota-only snack, and a plan to share Minnesota-made snacks, drinks, and treats."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <Eyebrow text="About us" />
+      <h1>The idea showed up on the freeway.</h1>
+      <p class="lede">
+        No pitch deck. No lightning bolt with a logo on it. Just a drive, a Minnesota classic, and a thought that refused to take the next exit.
+      </p>
+    </div>
+  </section>
+  <section class="section about-section">
+    <div class="wrap about-grid">
+      <figure class="about-photo">
+        <img
+          src="/images/founder.webp"
+          srcset="/images/founder-700.webp 700w, /images/founder.webp 1100w"
+          sizes="(max-width: 799px) 92vw, 420px"
+          alt="The founder of Northstar Crate"
+          width="1100"
+          height="1467"
+        />
+        <figcaption>Still chasing the idea that started somewhere between exits.</figcaption>
+      </figure>
+      <div class="about-story">
+        <p>
+          I was driving down the freeway one day when the idea just popped into my head. I kept thinking about Top the Tater, that fiercely local snack that lives in Minnesota and basically nowhere else. You can find it here. Cross the state line, and good luck. That exclusivity felt less like a fun fact and more like a dare.
+        </p>
+        <p>
+          If one Minnesota treat could inspire that kind of loyalty, what about everything else coming out of the state’s kitchens? The salty stuff, the sweet stuff, the coffee, the tea, the little local favorites people start craving the second they leave.
+        </p>
+        <p>
+          So I started Northstar Crate. The mission is simple, and a little contagious: spread the infectious charm of Minnesota-made snacks, beverages, and treats. Send them to people who miss them, and to people who have never had the chance to fall for them.
+        </p>
+        <p>
+          Every month we pack a crate in {site.city} and ship it to the lower 48. The mix changes. The makers are real. The spark is still the same one from that drive: Minnesota makes wonderful things, and more people ought to get a taste.
+        </p>
+        <p class="about-actions">
+          <a class="btn" href="/shop">See the boxes</a>
+          <a class="btn btn-ghost" href="/makers">Meet the makers</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
