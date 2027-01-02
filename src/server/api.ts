@@ -86,7 +86,7 @@ export async function handlePrepare(request: Request, env: NorthstarEnv): Promis
   const product = getProduct(cleanText(fields.productId, 40));
   if (!product) return json({ ok: false, code: 'unknown_product', message: 'Pick a crate from the shop and try again.' }, 400);
   const payer = payerFromFields(fields);
-  if (!payer) return json({ ok: false, code: 'invalid_contact', message: 'Add your name, email, and phone number.' }, 400);
+  if (!payer) return json({ ok: false, code: 'invalid_contact', message: 'Add your name and email. If you enter a phone number, use 10 to 15 digits.' }, 400);
   const addressError = shippingError(addressFromFields(fields));
   if (addressError) return json({ ok: false, code: 'undeliverable', message: addressError }, 400);
   const address = normalizeAddress(addressFromFields(fields));
@@ -117,7 +117,8 @@ function payerFromFields(fields: Record<string, string>): { name: string; email:
   const email = cleanText(fields.email, 254).toLowerCase();
   const phone = cleanText(fields.phone, 30);
   const digits = phone.replace(/\D/g, '');
-  if (name.length < 2 || !isEmail(email) || digits.length < 10 || digits.length > 15) return null;
+  if (name.length < 2 || !isEmail(email)) return null;
+  if (phone && (digits.length < 10 || digits.length > 15)) return null;
   return { name, email, phone };
 }
 

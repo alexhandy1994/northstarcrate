@@ -44,9 +44,9 @@ import { STATE_OPTIONS } from '../server/shipping';
             <input id="buyer-email" name="email" type="email" autocomplete="username" required maxlength="254" />
           </div>
           <div class="field">
-            <label for="buyer-phone">Phone</label>
-            <input id="buyer-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(612) 555-0134" />
-            <p class="fine">Required so we can reach you about delivery.</p>
+            <label for="buyer-phone">Phone <span class="fine">(optional)</span></label>
+            <input id="buyer-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(612) 555-0134" />
+            <p class="fine">Optional. Useful if a carrier needs to reach you about delivery.</p>
           </div>
           <div data-account-fields>
             <div class="field">

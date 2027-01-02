@@ -312,12 +312,23 @@ function paintAccount(email: string, name: string): void {
     banner.textContent = email ? `Signed in as ${email}. This checkout will use that account.` : '';
   }
   if (fields) fields.hidden = Boolean(email);
+  syncPasswordRequired();
+}
+
+function syncPasswordRequired(): void {
+  const fields = document.querySelector<HTMLElement>('[data-account-fields]');
+  const needed = Boolean(accounts && fields && !fields.hidden);
+  for (const id of ['buyer-password', 'buyer-password-confirm']) {
+    const field = document.getElementById(id);
+    if (field instanceof HTMLInputElement) field.required = needed;
+  }
 }
 
 async function loadAccount(): Promise<void> {
   if (!accounts) {
     const fields = document.querySelector<HTMLElement>('[data-account-fields]');
     if (fields) fields.hidden = true;
+    syncPasswordRequired();
     return;
   }
   try {
@@ -327,6 +338,7 @@ async function loadAccount(): Promise<void> {
   } catch {
     /* Checkout can still create the account on the contact step. */
   }
+  syncPasswordRequired();
 }
 
 function valueOf(id: string): string {
@@ -337,8 +349,12 @@ function valueOf(id: string): string {
 async function continueContact(): Promise<void> {
   const contact = contactValues();
   const digits = contact.phone.replace(/\D/g, '');
-  if (contact.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) || digits.length < 10) {
-    note('contact', 'Add your name, a real email address, and a phone number.');
+  if (contact.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
+    note('contact', 'Add your name and a real email address.');
+    return;
+  }
+  if (contact.phone && (digits.length < 10 || digits.length > 15)) {
+    note('contact', 'Enter a phone number with 10 to 15 digits, or leave it blank.');
     return;
   }
   if (accounts && signedInEmail !== contact.email.toLowerCase()) {
