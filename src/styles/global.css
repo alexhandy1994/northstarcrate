@@ -453,6 +453,7 @@ textarea { min-height: 140px; resize: vertical; }
 .hp { position: absolute; left: -9999px; }
 
 .page-hero { padding: 2.4rem 0 0.4rem; }
+.checkout-section { padding-top: 1.1rem; padding-bottom: 4rem; }
 .contact-section, .about-section { padding-top: 1.75rem; padding-bottom: 4rem; }
 .about-grid { display: grid; gap: 1.75rem; align-items: start; }
 .about-photo { margin: 0; }

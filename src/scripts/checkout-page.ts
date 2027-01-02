@@ -48,6 +48,7 @@ function boot(): void {
   }
   app.hidden = false;
   paintSummary(product);
+  restoreContact();
   void loadConfig();
   app.addEventListener('click', (event) => {
     const target = event.target;
@@ -279,6 +280,25 @@ function contactValues(): { name: string; email: string; phone: string; password
   };
 }
 
+function restoreContact(): void {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('northstar-contact') || '') as { name?: string; email?: string; phone?: string };
+    const nameField = document.getElementById('buyer-name');
+    const emailField = document.getElementById('buyer-email');
+    const phoneField = document.getElementById('buyer-phone');
+    if (nameField instanceof HTMLInputElement && saved.name && !nameField.value) nameField.value = saved.name;
+    if (emailField instanceof HTMLInputElement && saved.email && !emailField.value) emailField.value = saved.email;
+    if (phoneField instanceof HTMLInputElement && saved.phone && !phoneField.value) phoneField.value = saved.phone;
+  } catch {
+    /* A missing draft just leaves the contact fields empty. */
+  }
+}
+
+function rememberContact(): void {
+  const contact = contactValues();
+  sessionStorage.setItem('northstar-contact', JSON.stringify({ name: contact.name, email: contact.email, phone: contact.phone }));
+}
+
 function paintAccount(email: string, name: string): void {
   signedInEmail = email;
   const banner = document.getElementById('checkout-signed-in');
@@ -348,6 +368,7 @@ async function continueContact(): Promise<void> {
     }
     paintAccount(data.email || contact.email.toLowerCase(), contact.name);
   }
+  rememberContact();
   note('contact', '');
   showStep('shipping');
   applyRecipientName();
